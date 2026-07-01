@@ -1,0 +1,60 @@
+Project Description
+
+- Android Kotlin Library for Handling Audio/Video Player with extension for Exoplayer or Media3
+
+Library Capabilities
+- Simple Audio Player
+- Audio Player + Foreground Service + Notification
+- Video Player
+- Video player with Quality Detection Format (HLS with .m3u8)
+- Video Player With Subtitle (coming soon)
+- Live Streaming (coming soon)
+
+Architecture:
+- Use clean architecture when applicable
+- use SOLID principle
+- Keep code is testable for unit test
+
+Rules:
+- Keep API can use in SDK >= 21
+- Add KDoc or comment for every public API or public Model used by Consumer
+- use simple name for function or API or Model that easily remember (or prefer use my function name)
+- exception have a minimal variable for code:String, message:String, cause:Throwable
+- model & core depends on nothing
+- api depends on model and core
+- internal depends on api, model, and core
+
+Library Directory Structure:
+- model
+- core
+- api
+- internal
+
+Documentation:
+- use README.md as a file to provide documentation
+- Every public Class/API/Model needs documentation
+
+Example:
+- app/ folder is for example how to use this library
+- in app/ there is one selection feature activity that will simulate feature of library
+
+Versioning:
+- do not change versioning
+
+CI/CD:
+- Use Github Workflow under .github/workflows
+- Use existing variable or secret
+- Ensure should doing testing every PR to main or push inside main
+- Ensure for deploying to maven central after tag using "v*"
+- for deployment, test -> deployment -> create release
+- list commit from current tag to previous tag as a release note (if applicable) or add last 10 commit as a release note (if applicable)
+
+Agent Instructions:
+- Ensure backward compatibility
+- Do not generate placeholder implementations
+- Do not generate fake/mock production logic
+- Ask before introducing breaking changes
+- Prefer scalable and maintainable solutions
+- Follow existing repository patterns first
+- Update README.md documentation if there is any update on public API or Model
+- Update androidTest or Test if there is any update on library implementation
