@@ -9,4 +9,9 @@ interface IMedxPlayer {
     fun initialize(playWhenReady: Boolean, mediaItems: List<MediaItem>)
     fun prepare()
     fun play()
+    fun seekTo(position: Long)
+    fun pause()
+    fun stop()
+    fun seekToNextAudio()
+    fun seekToPreviousAudio()
 }

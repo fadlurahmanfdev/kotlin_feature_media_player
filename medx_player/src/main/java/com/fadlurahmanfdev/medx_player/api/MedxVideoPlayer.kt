@@ -101,6 +101,15 @@ class MedxVideoPlayer(
 
     override fun play() = exoPlayer.play()
 
+    override fun pause() = exoPlayer.pause()
+
+    override fun stop() = exoPlayer.stop()
+    override fun seekTo(position: Long) = exoPlayer.seekTo(position)
+
+    override fun seekToNextAudio() = exoPlayer.seekToNextMediaItem()
+
+    override fun seekToPreviousAudio() = exoPlayer.seekToPreviousMediaItem()
+
     override fun onPlayerError(error: PlaybackException) {
         super.onPlayerError(error)
         Log.e(this::class.java.simpleName, "[Medx-LOG-%%%]: onPlayerError: $error")
