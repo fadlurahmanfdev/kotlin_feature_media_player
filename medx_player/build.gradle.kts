@@ -51,6 +51,9 @@ dependencies {
     api(libs.androidx.media3.ui)
     api(libs.androidx.media3.common)
     api(libs.androidx.media3.exoplayer.hls)
+    api(libs.androidx.media3.exoplayer.dash)
+    api(libs.androidx.media3.exoplayer.smoothstreaming)
+    api(libs.androidx.media3.exoplayer.rtsp)
     api(libs.androidx.media3.session)
 }
 

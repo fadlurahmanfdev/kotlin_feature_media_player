@@ -8,13 +8,17 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.MedxPlayer
+import com.fadlurahmanfdev.medx_player.api.MedxVideoPlayer
 
 class SimpleVideoPlayerActivity : AppCompatActivity() {
-    lateinit var medxVideoPlayer: MedxPlayer
+    lateinit var medxVideoPlayer: MedxVideoPlayer
     lateinit var playerView: PlayerView
+
+    @UnstableApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -27,14 +31,14 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
 
         playerView = findViewById<PlayerView>(R.id.playerView)
 
-        medxVideoPlayer = MedxPlayer(this)
-        medxVideoPlayer.initialize()
+        medxVideoPlayer = MedxVideoPlayer(this)
+        medxVideoPlayer.initialize(playWhenReady = true)
         playerView.player = medxVideoPlayer.exoPlayer
 
-        medxVideoPlayer.playMedia(
+        medxVideoPlayer.addMediaItems(
             listOf(
                 MediaItem.Builder()
-                    .setUri("http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4".toUri())
+                    .setUri("https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8".toUri())
                     .setMediaMetadata(
                         MediaMetadata.Builder().setTitle("Big Buck Bunny")
                             .setMediaType(MediaMetadata.MEDIA_TYPE_VIDEO)
@@ -43,20 +47,19 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
                     .build()
             )
         )
+
+        medxVideoPlayer.prepare()
     }
 
     override fun onPause() {
-        medxVideoPlayer.pause()
         super.onPause()
     }
 
     override fun onStop() {
-        medxVideoPlayer.stop()
         super.onStop()
     }
 
     override fun onDestroy() {
-        medxVideoPlayer.release()
         super.onDestroy()
     }
 }

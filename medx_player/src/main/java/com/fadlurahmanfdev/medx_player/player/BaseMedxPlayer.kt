@@ -10,6 +10,7 @@ import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
@@ -184,6 +185,16 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
         }
     }
 
+    override fun onPlayerError(error: PlaybackException) {
+        super.onPlayerError(error)
+        println("MASUK onPlayerError ${error}")
+    }
+
+    override fun onPlayerErrorChanged(error: PlaybackException?) {
+        super.onPlayerErrorChanged(error)
+        println("MASUK onPlayerErrorChanged ${error}")
+    }
+
     /**
      * resume an audio that currently playing.
      *
@@ -300,6 +311,7 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
     }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
+        println("MASUK onPlaybackStateChanged $playbackState")
         super.onPlaybackStateChanged(playbackState)
         when (playbackState) {
             Player.STATE_IDLE -> {
