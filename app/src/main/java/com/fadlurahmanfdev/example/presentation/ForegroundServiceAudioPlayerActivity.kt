@@ -4,7 +4,6 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import android.view.View
 import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -18,6 +17,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.domain.service.AppMedxAudioPlayerService
+import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
 import com.fadlurahmanfdev.medx_player.MedxPlayerManager
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState.BUFFERING
@@ -31,9 +31,6 @@ class ForegroundServiceAudioPlayerActivity : AppCompatActivity(), MedxPlayerMana
     lateinit var medxAudioPlayerManager: MedxPlayerManager
 
     lateinit var seekBar: SeekBar
-
-    lateinit var tvTitle: TextView
-    lateinit var tvArtist: TextView
 
     lateinit var ivPrevious: ImageView
     lateinit var ivPlay: ImageView
@@ -52,8 +49,6 @@ class ForegroundServiceAudioPlayerActivity : AppCompatActivity(), MedxPlayerMana
         enableEdgeToEdge()
         setContentView(R.layout.activity_audio_player)
         seekBar = findViewById(R.id.seekbar)
-        tvTitle = findViewById(R.id.tv_title)
-        tvArtist = findViewById(R.id.tv_artist)
         ivPrevious = findViewById(R.id.iv_previous)
         ivPlay = findViewById(R.id.iv_play)
         ivStop = findViewById(R.id.iv_stop)
@@ -66,31 +61,34 @@ class ForegroundServiceAudioPlayerActivity : AppCompatActivity(), MedxPlayerMana
             insets
         }
 
-
-
-        mediaItems = listOf(
-            MediaItem.Builder()
-                .setUri(Uri.parse("https://www.bensound.com/bensound-music/bensound-acousticbreeze.mp3"))
-                .setMediaMetadata(
-                    MediaMetadata.Builder().setTitle("Acoustic Breeze").setArtist("Bensound")
-                        .setArtworkUri(Uri.parse("https://www.bensound.com/bensound-img/acousticbreeze.jpg"))
-                        .setMediaType(MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER)
-                        .build()
-                )
-                .build(),
-            MediaItem.Builder()
-                .setUri(Uri.Builder().scheme(ContentResolver.SCHEME_ANDROID_RESOURCE).path(R.raw.bensound_creativeminds.toString()).build())
-                .setMediaMetadata(
-                    MediaMetadata.Builder().setTitle("Creative Minds").setArtist("Bensound")
-                        .setArtworkUri(Uri.parse("https://www.bensound.com/bensound-img/creativeminds.jpg"))
-                        .setMediaType(MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER)
-                        .build()
-                )
-                .build(),
-        )
-
-        tvTitle.text = "-"
-        tvArtist.text = "-"
+        val networkItems = ExampleSongAssetParser.parseMediaItems(this)
+        mediaItems = if (networkItems.isNotEmpty()) {
+            networkItems
+        } else {
+            listOf(
+                MediaItem.Builder()
+                    .setUri(Uri.parse("https://www.bensound.com/bensound-music/bensound-acousticbreeze.mp3"))
+                    .setMediaMetadata(
+                        MediaMetadata.Builder().setTitle("Acoustic Breeze").setArtist("Bensound")
+                            .setArtworkUri(Uri.parse("https://www.bensound.com/bensound-img/acousticbreeze.jpg"))
+                            .setMediaType(MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER)
+                            .build()
+                    )
+                    .build(),
+                MediaItem.Builder()
+                    .setUri(
+                        Uri.Builder().scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
+                            .path(R.raw.bensound_creativeminds.toString()).build()
+                    )
+                    .setMediaMetadata(
+                        MediaMetadata.Builder().setTitle("Creative Minds").setArtist("Bensound")
+                            .setArtworkUri(Uri.parse("https://www.bensound.com/bensound-img/creativeminds.jpg"))
+                            .setMediaType(MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER)
+                            .build()
+                    )
+                    .build(),
+            )
+        }
 
         medxAudioPlayerManager = MedxPlayerManager(this)
         medxAudioPlayerManager.addListener(this)
@@ -228,21 +226,9 @@ class ForegroundServiceAudioPlayerActivity : AppCompatActivity(), MedxPlayerMana
             }
         }
 
-        when (state) {
-            MedxPlayerState.STOPPED, ENDED -> {
-                ivStop.visibility = View.GONE
-            }
-
-            else -> {
-                ivStop.visibility = View.VISIBLE
-            }
-        }
-
         Log.d(this::class.java.simpleName, "Medx-LOG %%% - receive info state: $state")
     }
 
     override fun onReceiveInfoMediaMetaData(mediaMetadata: MediaMetadata) {
-        tvTitle.text = mediaMetadata.title
-        tvArtist.text = mediaMetadata.artist
     }
 }

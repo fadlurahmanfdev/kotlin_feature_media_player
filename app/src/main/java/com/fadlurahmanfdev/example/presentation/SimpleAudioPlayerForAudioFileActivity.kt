@@ -1,6 +1,5 @@
 package com.fadlurahmanfdev.example.presentation
 
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.ImageView
@@ -19,18 +18,19 @@ import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.MedxPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerUtilities
 
 class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerListener {
     lateinit var medxAudioPlayer: MedxPlayer
 
     lateinit var seekBar: SeekBar
 
-    lateinit var tvTitle: TextView
-    lateinit var tvArtist: TextView
-
     lateinit var ivPrevious: ImageView
     lateinit var ivPlay: ImageView
+    lateinit var ivStop: ImageView
     lateinit var ivNext: ImageView
+    lateinit var tvProgress: TextView
+    lateinit var tvDuration: TextView
 
     private lateinit var mediaItems: ArrayList<MediaItem>
 
@@ -50,16 +50,10 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
             mediaItems.add(mediaItem)
         }
 
-        medxAudioPlayer.playMedia(mediaItems)
-    }
-
-    val filePermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            Log.d(this::class.java.simpleName, "App-MedX-LOG %%% - file permission is granted: $isGranted")
-            if (isGranted) {
-                audioFilePickerLauncher.launch("audio/mpeg")
-            }
+        if (mediaItems.isNotEmpty()) {
+            medxAudioPlayer.playMedia(mediaItems)
         }
+    }
 
     @UnstableApi
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,11 +61,12 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         enableEdgeToEdge()
         setContentView(R.layout.activity_audio_player)
         seekBar = findViewById(R.id.seekbar)
-        tvTitle = findViewById(R.id.tv_title)
-        tvArtist = findViewById(R.id.tv_artist)
         ivPrevious = findViewById(R.id.iv_previous)
         ivPlay = findViewById(R.id.iv_play)
+        ivStop = findViewById(R.id.iv_stop)
         ivNext = findViewById(R.id.iv_next)
+        tvProgress = findViewById(R.id.tv_progress)
+        tvDuration = findViewById(R.id.tv_duration)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -81,8 +76,7 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         medxAudioPlayer = MedxPlayer(this)
         medxAudioPlayer.initialize()
 
-        tvTitle.text = "-"
-        tvArtist.text = "-"
+        mediaItems = arrayListOf()
 
         ivPlay.setOnClickListener {
             when (audioState) {
@@ -95,7 +89,11 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
                 }
 
                 else -> {
-
+                    if (mediaItems.isEmpty()) {
+                        audioFilePickerLauncher.launch("audio/*")
+                    } else {
+                        medxAudioPlayer.playMedia(mediaItems)
+                    }
                 }
             }
         }
@@ -106,6 +104,12 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
 
         ivNext.setOnClickListener {
             medxAudioPlayer.skipToNextMediaItem()
+        }
+
+        ivStop.setOnClickListener {
+            medxAudioPlayer.stop()
+            seekBar.progress = 0
+            tvProgress.text = MedxPlayerUtilities.formatDuration(0L)
         }
 
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -130,16 +134,22 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         })
 
         medxAudioPlayer.addListener(this)
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            filePermissionLauncher.launch(android.Manifest.permission.READ_MEDIA_AUDIO)
-        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         medxAudioPlayer.stop()
         medxAudioPlayer.release()
+    }
+
+    override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+        super.onMediaMetadataChanged(mediaMetadata)
+    }
+
+    override fun onPositionChanged(position: Long) {
+        super.onPositionChanged(position)
+        seekBar.progress = position.toInt()
+        tvProgress.text = MedxPlayerUtilities.formatDuration(position)
     }
 
     override fun onPlayerStateChanged(state: MedxPlayerState) {
@@ -164,24 +174,13 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
                 )
             }
         }
-
         Log.d(this::class.java.simpleName, "Medx-LOG %%% - receive info state: $state")
-    }
-
-    override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-        super.onMediaMetadataChanged(mediaMetadata)
-        tvTitle.text = mediaMetadata.title
-        tvArtist.text = mediaMetadata.artist
     }
 
     override fun onDurationChanged(duration: Long) {
         super.onDurationChanged(duration)
         seekBar.max = duration.toInt()
-    }
-
-    override fun onPositionChanged(position: Long) {
-        super.onPositionChanged(position)
-        seekBar.progress = position.toInt()
+        tvDuration.text = MedxPlayerUtilities.formatDuration(duration)
     }
 
     override fun onPause() {

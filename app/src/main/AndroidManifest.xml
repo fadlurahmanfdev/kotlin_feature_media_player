@@ -35,7 +35,7 @@
             android:name=".presentation.SimpleAudioPlayerActivity"
             android:exported="false" />
         <activity
-            android:name=".presentation.MainActivity"
+            android:name=".presentation.SelectionFeatureActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
