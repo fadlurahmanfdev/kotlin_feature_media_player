@@ -30,7 +30,6 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
     Player.Listener {
     override val medxResourceManager: IMedxResourceManager = MedxResourceManager()
     override lateinit var exoPlayer: ExoPlayer
-    override lateinit var mediaSession: MediaSession
 
     override var _duration: Long = 0L
 
@@ -91,55 +90,6 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
     override fun initialize() {
         exoPlayer = ExoPlayer.Builder(context).build()
         exoPlayer.addListener(this)
-        mediaSession =
-            MediaSession.Builder(context, exoPlayer).setCallback(
-                object : MediaSession.Callback {
-                    @UnstableApi
-                    override fun onMediaButtonEvent(
-                        session: MediaSession,
-                        controllerInfo: MediaSession.ControllerInfo,
-                        intent: Intent,
-                    ): Boolean {
-                        Log.d(
-                            this::class.java.simpleName,
-                            "Medx-LOG %%% media session on media button event, intent:$intent"
-                        )
-                        if (intent.action == Intent.ACTION_MEDIA_BUTTON) {
-                            val keyEvent: KeyEvent?
-                            when {
-                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
-                                    keyEvent = intent.getParcelableExtra(
-                                        Intent.EXTRA_KEY_EVENT,
-                                        KeyEvent::class.java
-                                    )
-                                }
-
-                                else -> {
-                                    keyEvent = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
-                                }
-                            }
-
-                            Log.d(
-                                this::class.java.simpleName,
-                                "Medx-LOG %%% media session, received key event: $keyEvent"
-                            )
-
-                            if (keyEvent != null) {
-                                when (keyEvent.keyCode) {
-                                    KeyEvent.KEYCODE_MEDIA_PAUSE -> {
-                                        onPlayerStateChanged(MedxPlayerState.PAUSED)
-                                    }
-
-                                    KeyEvent.KEYCODE_MEDIA_PLAY -> {
-                                        onPlayerStateChanged(MedxPlayerState.PLAYING)
-                                    }
-                                }
-                            }
-                        }
-                        return super.onMediaButtonEvent(session, controllerInfo, intent)
-                    }
-                },
-            ).build()
     }
 
     /**
@@ -330,7 +280,6 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
         if (medxPlayerState != MedxPlayerState.STOPPED) {
             stop()
         }
-        mediaSession.release()
         exoPlayer.release()
     }
 

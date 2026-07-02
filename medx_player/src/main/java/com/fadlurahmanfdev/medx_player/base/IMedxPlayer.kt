@@ -9,7 +9,6 @@ interface IMedxPlayer {
     val medxResourceManager: IMedxResourceManager
 
     var exoPlayer: ExoPlayer
-    var mediaSession: MediaSession
     var _duration: Long
     val duration: Long
         get() = _duration

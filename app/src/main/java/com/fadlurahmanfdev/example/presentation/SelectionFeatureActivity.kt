@@ -67,7 +67,7 @@ class SelectionFeatureActivity : AppCompatActivity(), ListExampleAdapter.Callbac
         val activityClass = when (item.enum) {
             "SIMPLE_AUDIO_PLAYER" -> SimpleAudioPlayerActivity::class.java
             "AUDIO_PLAYER_FILE" -> SimpleAudioPlayerForAudioFileActivity::class.java
-            "FOREGROUND_AUDIO_PLAYER" -> ForegroundServiceAudioPlayerActivity::class.java
+            "FOREGROUND_AUDIO_PLAYER" -> ForegroundServiceAudioPlayerActivityV2::class.java
             "SIMPLE_VIDEO_PLAYER" -> SimpleVideoPlayerActivity::class.java
             else -> null
         } ?: return

@@ -36,6 +36,11 @@
                 <action android:name="com.fadlurahmanfdev.medx.ACTION_AUDIO_MEDIA_META_DATA_INFO" />
             </intent-filter>
         </service>
+
+        <service
+            android:name=".service.MedxMediaSessionService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"/>
     </application>
 
 </manifest>
