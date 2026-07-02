@@ -11,10 +11,10 @@ plugins {
 
 android {
     namespace = "com.fadlurahmanfdev.medx_player"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        minSdk = 21
+        minSdk = 23
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -47,12 +47,11 @@ dependencies {
     implementation(libs.androidx.appcompat)
     testImplementation(libs.junit)
 
-    val media3_version = "1.8.0"
-    api("androidx.media3:media3-exoplayer:$media3_version")
-    api("androidx.media3:media3-ui:$media3_version")
-    api("androidx.media3:media3-common:$media3_version")
-    api("androidx.media3:media3-exoplayer-hls:$media3_version")
-    api("androidx.media3:media3-session:$media3_version")
+    api(libs.androidx.media3.exoplayer)
+    api(libs.androidx.media3.ui)
+    api(libs.androidx.media3.common)
+    api(libs.androidx.media3.exoplayer.hls)
+    api(libs.androidx.media3.session)
 }
 
 mavenPublishing {
