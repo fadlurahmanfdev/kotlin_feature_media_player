@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -19,6 +20,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.api.MedxVideoPlayer
+import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerUtilities
 
 class SimpleVideoPlayerActivity : AppCompatActivity() {
@@ -27,12 +29,15 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
     private lateinit var seekBar: SeekBar
     private lateinit var tvPosition: TextView
     private lateinit var tvDuration: TextView
+    private lateinit var tvCurrentQuality: TextView
     private lateinit var ivPrevious: ImageView
     private lateinit var ivPlay: ImageView
     private lateinit var ivStop: ImageView
     private lateinit var ivNext: ImageView
+    private lateinit var ivQuality: ImageView
     private val handler = Handler(Looper.getMainLooper())
     private var isUserSeeking = false
+    private var availableQualities: List<VideoQuality> = emptyList()
 
     private val progressRunnable = object : Runnable {
         override fun run() {
@@ -56,12 +61,25 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
         seekBar = findViewById(R.id.seekbar)
         tvPosition = findViewById(R.id.tvPosition)
         tvDuration = findViewById(R.id.tvDuration)
+        tvCurrentQuality = findViewById(R.id.tvCurrentQuality)
         ivPrevious = findViewById(R.id.ivPrevious)
         ivPlay = findViewById(R.id.ivPlay)
         ivStop = findViewById(R.id.ivStop)
         ivNext = findViewById(R.id.ivNext)
+        ivQuality = findViewById(R.id.ivQuality)
 
         medxVideoPlayer = MedxVideoPlayer(this)
+        medxVideoPlayer.addListener(
+            object : MedxVideoPlayer.Listener {
+                override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
+                    availableQualities = qualities
+                }
+
+                override fun onQualityChanged(selectedQuality: VideoQuality?) {
+                    updateSelectedQualityLabel(selectedQuality)
+                }
+            }
+        )
         medxVideoPlayer.initialize(playWhenReady = true)
         playerView.player = medxVideoPlayer.exoPlayer
         playerView.controllerAutoShow = false
@@ -143,6 +161,10 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
             }
         }
 
+        ivQuality.setOnClickListener {
+            showQualitySelectionDialog()
+        }
+
         medxVideoPlayer.addMediaItems(
             listOf(
                 MediaItem.Builder()
@@ -174,7 +196,42 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
 
         medxVideoPlayer.prepare()
         updatePlayPauseIcon()
+        updateSelectedQualityLabel(medxVideoPlayer.getSelectedVideoQuality())
         handler.post(progressRunnable)
+    }
+
+    private fun showQualitySelectionDialog() {
+        val qualityLabels = mutableListOf("Auto")
+        qualityLabels.addAll(availableQualities.map { it.toDisplayLabel() })
+        val selectedQuality = medxVideoPlayer.getSelectedVideoQuality()
+        val checkedItem = if (selectedQuality == null) {
+            0
+        } else {
+            availableQualities.indexOfFirst { it == selectedQuality }.let { index ->
+                if (index < 0) 0 else index + 1
+            }
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Select Video Quality")
+            .setSingleChoiceItems(qualityLabels.toTypedArray(), checkedItem) { dialog, selectedIndex ->
+                if (selectedIndex == 0) {
+                    medxVideoPlayer.clearVideoQualityOverride()
+                } else {
+                    medxVideoPlayer.selectVideoQuality(availableQualities[selectedIndex - 1])
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun updateSelectedQualityLabel(selectedQuality: VideoQuality?) {
+        tvCurrentQuality.text = if (selectedQuality == null) {
+            "Quality: Auto"
+        } else {
+            "Quality: ${selectedQuality.toDisplayLabel()}"
+        }
     }
 
     private fun updatePlayPauseIcon() {

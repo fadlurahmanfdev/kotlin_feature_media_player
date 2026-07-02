@@ -7,4 +7,9 @@ data class VideoQuality(
     val format: Format,
     val trackGroup: TrackGroup,
     val index: Int,
-)
+) {
+    fun toDisplayLabel(): String {
+        val heightLabel = if (format.height > 0) "${format.height}p" else "Unknown"
+        return heightLabel
+    }
+}

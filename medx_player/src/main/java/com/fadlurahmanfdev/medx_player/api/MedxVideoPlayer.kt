@@ -32,6 +32,7 @@ class MedxVideoPlayer(
     private var listener: Listener? = null
 
     private var trackQualities = arrayListOf<VideoQuality>()
+    private var selectedQualityOverride: VideoQuality? = null
 
     fun addListener(listener: Listener) {
         this.listener = listener
@@ -123,25 +124,40 @@ class MedxVideoPlayer(
     override fun onTracksChanged(tracks: Tracks) {
         super.onTracksChanged(tracks)
 
-        tracks.groups.forEachIndexed { index, group ->
+        val discoveredQualities = arrayListOf<VideoQuality>()
+        tracks.groups.forEach { group ->
             if (group.type == C.TRACK_TYPE_VIDEO) {
                 for (i in 0 until group.length) {
+                    if (!group.isTrackSupported(i)) continue
+
                     val format = group.getTrackFormat(i)
-                    trackQualities.add(
-                        VideoQuality(
-                            format = format,
-                            trackGroup = group.mediaTrackGroup,
-                            index = i
-                        )
+                    discoveredQualities.add(
+                        VideoQuality(format = format, trackGroup = group.mediaTrackGroup, index = i)
                     )
                 }
             }
         }
 
+        trackQualities = ArrayList(
+            discoveredQualities.sortedWith(
+                compareByDescending<VideoQuality> { it.format.height }
+                    .thenByDescending { it.format.bitrate }
+            )
+        )
+
+        selectedQualityOverride = selectedQualityOverride?.let { selected ->
+            trackQualities.find { isSameQuality(it, selected) }
+        }
+
         listener?.onQualityTrackChanged(trackQualities)
+        listener?.onQualityChanged(selectedQualityOverride)
     }
 
-    fun overrideQuality(quality: VideoQuality) {
+    fun getAvailableVideoQualities(): List<VideoQuality> = trackQualities.toList()
+
+    fun getSelectedVideoQuality(): VideoQuality? = selectedQualityOverride
+
+    fun selectVideoQuality(quality: VideoQuality) {
         val override = TrackSelectionOverride(
             quality.trackGroup,
             listOf(quality.index)
@@ -151,10 +167,26 @@ class MedxVideoPlayer(
                 .buildUpon()
                 .setOverrideForType(override)
                 .build()
+        selectedQualityOverride = quality
+        listener?.onQualityChanged(selectedQualityOverride)
+    }
+
+    fun clearVideoQualityOverride() {
+        exoPlayer.trackSelectionParameters =
+            exoPlayer.trackSelectionParameters
+                .buildUpon()
+                .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                .build()
+        selectedQualityOverride = null
+        listener?.onQualityChanged(null)
+    }
+
+    private fun isSameQuality(first: VideoQuality, second: VideoQuality): Boolean {
+        return first.index == second.index && first.trackGroup == second.trackGroup
     }
 
     interface Listener {
         fun onQualityTrackChanged(qualities: List<VideoQuality>)
-        fun onQualityChanged()
+        fun onQualityChanged(selectedQuality: VideoQuality?)
     }
 }
