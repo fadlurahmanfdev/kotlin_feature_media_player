@@ -51,7 +51,8 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         }
 
         if (mediaItems.isNotEmpty()) {
-            medxAudioPlayer.playMedia(mediaItems)
+            medxAudioPlayer.setMediaItems(mediaItems)
+            medxAudioPlayer.prepare(playWhenReady = true)
         }
     }
 
@@ -80,19 +81,20 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
 
         ivPlay.setOnClickListener {
             when (audioState) {
-                MedxPlayerState.PLAYING -> {
-                    medxAudioPlayer.pause()
-                }
+//                MedxPlayerState.PLAYING -> {
+//                    medxAudioPlayer.pause()
+//                }
 
-                MedxPlayerState.PAUSED -> {
-                    medxAudioPlayer.resume()
-                }
+//                MedxPlayerState.PAUSED -> {
+//                    medxAudioPlayer.resume()
+//                }
 
                 else -> {
                     if (mediaItems.isEmpty()) {
                         audioFilePickerLauncher.launch("audio/*")
                     } else {
-                        medxAudioPlayer.playMedia(mediaItems)
+                        medxAudioPlayer.setMediaItems(mediaItems)
+                        medxAudioPlayer.prepare(playWhenReady = true)
                     }
                 }
             }
@@ -156,14 +158,14 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         super.onPlayerStateChanged(state)
         audioState = state
         when (state) {
-            MedxPlayerState.BUFFERING, MedxPlayerState.PLAYING -> {
-                ivPlay.setImageDrawable(
-                    ContextCompat.getDrawable(
-                        this,
-                        R.drawable.baseline_pause_24
-                    )
-                )
-            }
+//            MedxPlayerState.BUFFERING, MedxPlayerState.PLAYING -> {
+//                ivPlay.setImageDrawable(
+//                    ContextCompat.getDrawable(
+//                        this,
+//                        R.drawable.baseline_pause_24
+//                    )
+//                )
+//            }
 
             else -> {
                 ivPlay.setImageDrawable(

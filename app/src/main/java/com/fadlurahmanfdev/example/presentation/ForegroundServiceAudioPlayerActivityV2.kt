@@ -94,6 +94,22 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
             medxSessionServiceManager.stop()
         }
 
+        ivPrevious.setOnClickListener {
+            if (medxSessionServiceManager.mediaController.hasPreviousMediaItem()) {
+                medxSessionServiceManager.seekToPreviousMediaItem()
+            } else {
+                medxSessionServiceManager.seekTo(0)
+            }
+        }
+
+        ivNext.setOnClickListener {
+            if (medxSessionServiceManager.mediaController.hasNextMediaItem()) {
+                medxSessionServiceManager.seekTo(0, 0)
+            } else {
+                medxSessionServiceManager.seekToNextMediaItem()
+            }
+        }
+
         medxSessionServiceManager.initialize(
             this,
             mediaPreparationListener = object : MedxSessionServiceManager.MediaPreparationListener {
@@ -114,30 +130,22 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
                     tvDuration.text = MedxPlayerUtilities.formatDuration(duration)
                 }
 
-                override fun onPlayerStateChanged(state: MedxPlayerState) {
-                    super.onPlayerStateChanged(state)
-                    when (state) {
-                        MedxPlayerState.PLAYING -> {
-                            ivPlay.setImageDrawable(
-                                ContextCompat.getDrawable(
-                                    this@ForegroundServiceAudioPlayerActivityV2,
-                                    R.drawable.baseline_pause_24
-                                )
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    super.onIsPlayingChanged(isPlaying)
+                    if (isPlaying) {
+                        ivPlay.setImageDrawable(
+                            ContextCompat.getDrawable(
+                                this@ForegroundServiceAudioPlayerActivityV2,
+                                R.drawable.baseline_pause_24
                             )
-                        }
-
-                        MedxPlayerState.IDLE, MedxPlayerState.PAUSED, MedxPlayerState.STOPPED -> {
-                            ivPlay.setImageDrawable(
-                                ContextCompat.getDrawable(
-                                    this@ForegroundServiceAudioPlayerActivityV2,
-                                    R.drawable.baseline_play_arrow_24
-                                )
+                        )
+                    } else {
+                        ivPlay.setImageDrawable(
+                            ContextCompat.getDrawable(
+                                this@ForegroundServiceAudioPlayerActivityV2,
+                                R.drawable.baseline_play_arrow_24
                             )
-                        }
-
-                        else -> {
-
-                        }
+                        )
                     }
                 }
             },

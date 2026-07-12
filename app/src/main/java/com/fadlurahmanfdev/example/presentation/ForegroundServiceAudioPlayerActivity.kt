@@ -22,8 +22,6 @@ import com.fadlurahmanfdev.medx_player.MedxPlayerManager
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState.BUFFERING
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState.ENDED
-import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState.PAUSED
-import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState.PLAYING
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState.READY
 import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerUtilities
 
@@ -95,22 +93,22 @@ class ForegroundServiceAudioPlayerActivity : AppCompatActivity(), MedxPlayerMana
 
         ivPlay.setOnClickListener {
             when (audioState) {
-                PLAYING -> {
-                    MedxPlayerManager.pause(
-                        this,
-                        AppMedxAudioPlayerService::class.java
-                    )
-                }
+//                PLAYING -> {
+//                    MedxPlayerManager.pause(
+//                        this,
+//                        AppMedxAudioPlayerService::class.java
+//                    )
+//                }
 
-                PAUSED, READY -> {
-                    MedxPlayerManager.resume(
-                        this,
-                        notificationId = 1,
-                        AppMedxAudioPlayerService::class.java
-                    )
-                }
+//                PAUSED, READY -> {
+//                    MedxPlayerManager.resume(
+//                        this,
+//                        notificationId = 1,
+//                        AppMedxAudioPlayerService::class.java
+//                    )
+//                }
 
-                MedxPlayerState.STOPPED, ENDED -> {
+                ENDED -> {
                     MedxPlayerManager.playAudio(
                         this,
                         notificationId = 1,
@@ -207,7 +205,7 @@ class ForegroundServiceAudioPlayerActivity : AppCompatActivity(), MedxPlayerMana
         audioState = state
         Log.d(this::class.java.simpleName, "App-MedX-LOG %%% on receive info state: $state")
         when (state) {
-            BUFFERING, PLAYING -> {
+            BUFFERING -> {
                 ivPlay.setImageDrawable(
                     ContextCompat.getDrawable(
                         this,

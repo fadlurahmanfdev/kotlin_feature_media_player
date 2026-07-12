@@ -2,6 +2,7 @@ package com.fadlurahmanfdev.medx_player.base
 
 import androidx.media3.common.MediaMetadata
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 
 interface IMedxPlayerListener {
     /**
@@ -10,6 +11,7 @@ interface IMedxPlayerListener {
      * @param state the state of the playback (e.g., [MedxPlayerState.IDLE], [MedxPlayerState.BUFFERING], etc)
      * */
     fun onPlayerStateChanged(state: MedxPlayerState) {}
+    fun onPlaybackActionChanged(action: MedxPlaybackAction) {}
     /**
      * Triggered when the duration of a media item is available or changed.
      *

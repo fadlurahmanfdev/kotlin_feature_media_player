@@ -28,7 +28,9 @@ interface IMedxPlayer {
 
     fun removeListener()
 
-    fun playMedia(mediaItems: List<MediaItem>)
+    fun setMediaItems(mediaItems: List<MediaItem>)
+    fun prepare(playWhenReady: Boolean)
+    fun play()
     fun pause()
     fun resume()
     fun stop()

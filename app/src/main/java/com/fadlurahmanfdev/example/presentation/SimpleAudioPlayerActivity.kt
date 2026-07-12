@@ -38,8 +38,6 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
 
     private lateinit var mediaItems: List<MediaItem>
 
-    private var audioState = MedxPlayerState.IDLE
-
     @UnstableApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,18 +91,10 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
         }
 
         ivPlay.setOnClickListener {
-            when (audioState) {
-                MedxPlayerState.PLAYING -> {
-                    medxAudioPlayer.pause()
-                }
-
-                MedxPlayerState.PAUSED -> {
-                    medxAudioPlayer.resume()
-                }
-
-                else -> {
-
-                }
+            if (medxAudioPlayer.isPlaying) {
+                medxAudioPlayer.pause()
+            } else {
+                medxAudioPlayer.resume()
             }
         }
 
@@ -149,7 +139,8 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
 
         medxAudioPlayer.addListener(this)
 
-        medxAudioPlayer.playMedia(mediaItems)
+        medxAudioPlayer.setMediaItems(mediaItems)
+        medxAudioPlayer.prepare(playWhenReady = true)
     }
 
     override fun onDestroy() {
@@ -158,37 +149,28 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
         medxAudioPlayer.release()
     }
 
-    override fun onPlayerStateChanged(state: MedxPlayerState) {
-        super.onPlayerStateChanged(state)
-        audioState = state
-        when (state) {
-            MedxPlayerState.READY -> {
-                tvDuration.text = MedxPlayerUtilities.formatDuration(medxAudioPlayer.duration)
-            }
-            MedxPlayerState.BUFFERING, MedxPlayerState.PLAYING -> {
-                ivPlay.setImageDrawable(
-                    ContextCompat.getDrawable(
-                        this,
-                        R.drawable.baseline_pause_24
-                    )
+    override fun onIsPlayingChanged(isPlaying: Boolean) {
+        super.onIsPlayingChanged(isPlaying)
+        if (isPlaying) {
+            ivPlay.setImageDrawable(
+                ContextCompat.getDrawable(
+                    this,
+                    R.drawable.baseline_pause_24
                 )
-            }
-
-            else -> {
-                ivPlay.setImageDrawable(
-                    ContextCompat.getDrawable(
-                        this,
-                        R.drawable.baseline_play_arrow_24
-                    )
+            )
+        } else {
+            ivPlay.setImageDrawable(
+                ContextCompat.getDrawable(
+                    this,
+                    R.drawable.baseline_play_arrow_24
                 )
-            }
+            )
         }
-
-        Log.d(this::class.java.simpleName, "App-Medx-LOG %%% - receive info state: $state")
     }
 
     override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
         super.onMediaMetadataChanged(mediaMetadata)
+        tvDuration.text = MedxPlayerUtilities.formatDuration(medxAudioPlayer.duration)
     }
 
     override fun onDurationChanged(duration: Long) {

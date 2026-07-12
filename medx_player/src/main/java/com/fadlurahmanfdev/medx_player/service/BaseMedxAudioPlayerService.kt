@@ -149,7 +149,8 @@ abstract class BaseMedxAudioPlayerService : Service(), IMedxPlayerListener {
             mediaSession = mediaSession!!,
             onReady = { notification ->
                 startForeground(notificationId, notification)
-                medxPlayer.playMedia(mediaItems)
+                medxPlayer.setMediaItems(mediaItems)
+                medxPlayer.prepare(playWhenReady = true)
             }
         )
     }
@@ -170,7 +171,7 @@ abstract class BaseMedxAudioPlayerService : Service(), IMedxPlayerListener {
      * Handle service when command resume remote audio.
      * */
     open fun onStartCommandResumeAudio(intent: Intent) {
-        if (medxPlayerState == MedxPlayerState.PAUSED || medxPlayerState == MedxPlayerState.READY) {
+        if (medxPlayerState == MedxPlayerState.READY) {
             notificationId = intent.getIntExtra(MedxConstant.PARAM_NOTIFICATION_ID, -1)
 
             if (notificationId == -1) {
@@ -202,7 +203,7 @@ abstract class BaseMedxAudioPlayerService : Service(), IMedxPlayerListener {
      * Handle service when command stop remote audio.
      * */
     open fun onStartCommandStopAudio(intent: Intent) {
-        if (medxPlayerState != MedxPlayerState.STOPPED && medxPlayerState != MedxPlayerState.ENDED) {
+        if (medxPlayerState != MedxPlayerState.ENDED) {
             medxPlayer.stop()
             mediaSession?.release()
             mediaSession = null
@@ -211,25 +212,19 @@ abstract class BaseMedxAudioPlayerService : Service(), IMedxPlayerListener {
     }
 
     open fun onStartCommandSkipToPreviousAudio(intent: Intent) {
-        if (medxPlayerState == MedxPlayerState.PAUSED) {
-            stopForeground()
-        }
+        stopForeground()
 
         medxPlayer.skipToPreviousMediaItem()
     }
 
     open fun onStartCommandSkipToNextAudio(intent: Intent) {
-        if (medxPlayerState == MedxPlayerState.PAUSED) {
-            stopForeground()
-        }
+        stopForeground()
 
         medxPlayer.skipToNextMediaItem()
     }
 
     open fun onStartCommandSeekToPosition(intent: Intent) {
-        if (medxPlayerState == MedxPlayerState.PAUSED) {
-            stopForeground()
-        }
+        stopForeground()
 
         val position = intent.getLongExtra(MedxConstant.PARAM_POSITION, -1L)
         if (position == -1L) {

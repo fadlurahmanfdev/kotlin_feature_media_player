@@ -11,6 +11,7 @@ import androidx.media3.session.SessionToken
 import com.fadlurahmanfdev.medx_player.MedxPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 import com.fadlurahmanfdev.medx_player.service.MedxMediaSessionService
 import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerLogger
 import com.google.common.util.concurrent.MoreExecutors
@@ -30,7 +31,6 @@ class MedxSessionServiceManager {
 
     var playerState: MedxPlayerState = MedxPlayerState.IDLE
     val isPlaying: Boolean get() = mediaController.isPlaying
-    private var _isReady: Boolean = false
 
     fun <T : MedxMediaSessionService> initialize(
         context: Context,
@@ -47,7 +47,6 @@ class MedxSessionServiceManager {
             mediaController = mediaControllerFuture.get()
             listeningMediaPosition()
             initMediaListener()
-            _isReady = true
             mediaPreparationListener.onReady()
         }, MoreExecutors.directExecutor())
     }
@@ -59,7 +58,7 @@ class MedxSessionServiceManager {
         }
     }
 
-    private fun updatePosition(position: Long){
+    private fun updatePosition(position: Long) {
         _position = position
         mediaPlayerListener?.onPositionChanged(position)
     }
@@ -72,7 +71,6 @@ class MedxSessionServiceManager {
         mediaController.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 super.onPlaybackStateChanged(playbackState)
-
                 when (playbackState) {
                     Player.STATE_IDLE -> {
                         changePlayerState(MedxPlayerState.IDLE)
@@ -91,22 +89,12 @@ class MedxSessionServiceManager {
                     Player.STATE_ENDED -> {
                         changePlayerState(MedxPlayerState.ENDED)
                     }
-
-
-                    else -> {
-
-                    }
                 }
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 super.onIsPlayingChanged(isPlaying)
                 mediaPlayerListener?.onIsPlayingChanged(isPlaying)
-                if (isPlaying && mediaController.playbackState == Player.STATE_READY) {
-                    changePlayerState(MedxPlayerState.PLAYING)
-                } else if (!isPlaying && mediaController.playbackState == Player.STATE_READY) {
-                    changePlayerState(MedxPlayerState.PAUSED)
-                }
             }
         })
     }
@@ -120,17 +108,30 @@ class MedxSessionServiceManager {
     fun play() = mediaController.play()
     fun pause() = mediaController.pause()
     fun stop() {
+        mediaPlayerListener?.onPlaybackActionChanged(MedxPlaybackAction.STOP)
         mediaController.stop()
-        updatePosition(0L)
-        mediaController.seekTo(0L)
         handler.removeCallbacks(positionRunnable)
+        mediaController.seekTo(0L)
+        updatePosition(0L)
+        mediaPlayerListener?.onIsPlayingChanged(false)
     }
+
+    fun hasPreviousMediaItem(): Boolean = mediaController.hasPreviousMediaItem()
+
+    fun seekToPreviousMediaItem() = mediaController.seekToPreviousMediaItem()
+
+    fun hasNextMediaItem(): Boolean = mediaController.hasNextMediaItem()
+
+    fun seekToNextMediaItem() = mediaController.seekToNextMediaItem()
+    fun seekTo(mediaItemIndex: Int, positionMs: Long) =
+        mediaController.seekTo(mediaItemIndex, positionMs)
+
+    fun seekTo(positionMs: Long) = mediaController.seekTo(positionMs)
 
     private fun changePlayerState(state: MedxPlayerState) {
         playerState = state
         mediaPlayerListener?.onPlayerStateChanged(state)
     }
-
 
     interface MediaPreparationListener {
         fun onReady()

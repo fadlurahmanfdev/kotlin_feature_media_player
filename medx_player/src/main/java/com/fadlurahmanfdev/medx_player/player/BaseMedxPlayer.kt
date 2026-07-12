@@ -19,6 +19,7 @@ import com.fadlurahmanfdev.medx_player.base.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.base.IMedxResourceManager
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerLogger
 
 /**
@@ -29,6 +30,7 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
     override val medxResourceManager: IMedxResourceManager = MedxResourceManager()
     override lateinit var exoPlayer: ExoPlayer
 
+    val isPlaying: Boolean get() = exoPlayer.isPlaying
     override var _duration: Long = 0L
 
     /**
@@ -109,20 +111,9 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
         listener?.onPositionChanged(position)
     }
 
-    /**
-     * Play audio that have resource from remote or internet.
-     *
-     * @param mediaItems list of media item that want to be played.
-     *
-     * @see [MedxResourceManager.httpDatasourceFactory]
-     * */
     @OptIn(UnstableApi::class)
-    override fun playMedia(mediaItems: List<MediaItem>) {
+    override fun setMediaItems(mediaItems: List<MediaItem>) {
         val mediaSources = arrayListOf<MediaSource>()
-        Log.d(
-            this::class.java.simpleName,
-            "Medx-LOG %%% received total ${mediaItems.size} media items to play"
-        )
         repeat(mediaItems.size) { index ->
             val mediaItem = mediaItems[index]
             val dataSourceFactory: DataSource.Factory
@@ -165,8 +156,22 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
             mediaSources.add(mediaSource)
         }
         exoPlayer.setMediaSources(mediaSources)
-        exoPlayer.playWhenReady = true
+    }
+
+    override fun prepare(playWhenReady: Boolean) {
+        exoPlayer.playWhenReady = playWhenReady
         exoPlayer.prepare()
+        listenPosition()
+    }
+
+    /**
+     * Play audio that have resource from remote or internet.
+     *
+     * @param mediaItems list of media item that want to be played.
+     *
+     * @see [MedxResourceManager.httpDatasourceFactory]
+     * */
+    override fun play() {
         listenPosition()
     }
 
@@ -175,11 +180,9 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
      *
      * */
     override fun pause() {
-        if (medxPlayerState == MedxPlayerState.PLAYING) {
-            removeListenerPosition()
-            exoPlayer.pause()
-            onPlayerStateChanged(MedxPlayerState.PAUSED)
-        }
+        listener?.onPlaybackActionChanged(MedxPlaybackAction.PAUSE)
+        removeListenerPosition()
+        exoPlayer.pause()
     }
 
     override fun onPlayerError(error: PlaybackException) {
@@ -195,11 +198,9 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
      *
      * */
     override fun resume() {
-        if (medxPlayerState == MedxPlayerState.PAUSED || medxPlayerState == MedxPlayerState.READY) {
-            exoPlayer.play()
-            onPlayerStateChanged(MedxPlayerState.PLAYING)
-            listenPosition()
-        }
+        listener?.onPlaybackActionChanged(MedxPlaybackAction.RESUME)
+        exoPlayer.play()
+        listenPosition()
     }
 
     /**
@@ -207,14 +208,10 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
      *
      * */
     override fun stop() {
-        if (medxPlayerState == MedxPlayerState.READY || medxPlayerState == MedxPlayerState.PLAYING
-            || medxPlayerState == MedxPlayerState.PAUSED || medxPlayerState == MedxPlayerState.BUFFERING
-        ) {
-            removeListenerPosition()
-            exoPlayer.stop()
-            updatePosition(0L)
-            onPlayerStateChanged(MedxPlayerState.STOPPED)
-        }
+        listener?.onPlaybackActionChanged(MedxPlaybackAction.STOP)
+        removeListenerPosition()
+        exoPlayer.stop()
+        updatePosition(0L)
     }
 
     /**
@@ -283,9 +280,7 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
      *
      * */
     override fun release() {
-        if (medxPlayerState != MedxPlayerState.STOPPED) {
-            stop()
-        }
+        stop()
         exoPlayer.release()
     }
 
@@ -335,12 +330,7 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         super.onIsPlayingChanged(isPlaying)
-        if (isPlaying && exoPlayer.playbackState == Player.STATE_READY) {
-            onPlayerStateChanged(MedxPlayerState.PLAYING)
-        } else if (!isPlaying && exoPlayer.playbackState == Player.STATE_READY) {
-            onPlayerStateChanged(MedxPlayerState.PAUSED)
-        }
-
+        println("MASUK BASEMEDX MEDIA PLAYER $isPlaying")
         listener?.onIsPlayingChanged(isPlaying)
     }
 

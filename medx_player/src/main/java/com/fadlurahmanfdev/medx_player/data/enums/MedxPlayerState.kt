@@ -4,8 +4,5 @@ enum class MedxPlayerState {
     IDLE,
     BUFFERING,
     READY,
-    PLAYING,
-    PAUSED,
-    STOPPED,
     ENDED
 }
