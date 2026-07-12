@@ -135,6 +135,17 @@ class MedxVideoPlayer(
                         VideoQuality(format = format, trackGroup = group.mediaTrackGroup, index = i)
                     )
                 }
+            } else if (group.type == C.TRACK_TYPE_TEXT) {
+                for (i in 0 until group.length) {
+                    if (!group.isTrackSupported(i)) continue
+
+                    val format = group.getTrackFormat(i)
+                    println("masuk language: ${format.language}")
+                    println("masuk label: ${format.label}")
+                    println("masuk sampleMimeType: ${format.sampleMimeType}")
+                    println("masuk isTrackSelected: ${group.isTrackSelected(i)}")
+                    println("masuk isTrackSupported: ${group.isTrackSupported(i)}")
+                }
             }
         }
 

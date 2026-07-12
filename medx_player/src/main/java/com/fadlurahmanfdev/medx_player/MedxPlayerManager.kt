@@ -12,11 +12,13 @@ import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
+import com.fadlurahmanfdev.medx_player.api.MedxSessionServiceManager
 import com.fadlurahmanfdev.medx_player.constant.MedxConstant
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.receiver.BaseMedxAudioPlayerReceiver
 import com.fadlurahmanfdev.medx_player.service.BaseMedxAudioPlayerService
 
+@Deprecated("not relevant with media controller implementation", replaceWith = ReplaceWith("MedxSessionServiceManager"))
 class MedxPlayerManager(val context: Context) {
     companion object {
         @UnstableApi

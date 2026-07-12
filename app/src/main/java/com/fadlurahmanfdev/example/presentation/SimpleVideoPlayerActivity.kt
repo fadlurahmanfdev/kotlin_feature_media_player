@@ -168,7 +168,7 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
         medxVideoPlayer.addMediaItems(
             listOf(
                 MediaItem.Builder()
-                    .setUri("https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8".toUri())
+                    .setUri("https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8".toUri())
                     .setMediaMetadata(
                         MediaMetadata.Builder().setTitle("Tears of Steel (HLS)")
                             .setMediaType(MediaMetadata.MEDIA_TYPE_VIDEO)
@@ -176,9 +176,9 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
                     )
                     .build(),
                 MediaItem.Builder()
-                    .setUri("https://dash.akamaized.net/envivio/EnvivioDash3/manifest.mpd".toUri())
+                    .setUri("https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8".toUri())
                     .setMediaMetadata(
-                        MediaMetadata.Builder().setTitle("Envivio (DASH)")
+                        MediaMetadata.Builder().setTitle("Tears of Steel (HLS)")
                             .setMediaType(MediaMetadata.MEDIA_TYPE_VIDEO)
                             .build()
                     )

@@ -1,12 +1,9 @@
 package com.fadlurahmanfdev.medx_player.player
 
 import android.content.Context
-import android.content.Intent
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -17,12 +14,12 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import androidx.media3.session.MediaSession
 import com.fadlurahmanfdev.medx_player.MedxResourceManager
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.base.IMedxResourceManager
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerLogger
 
 /**
  * Base class for playing an audio from remote, resources, etc.
@@ -187,12 +184,10 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
 
     override fun onPlayerError(error: PlaybackException) {
         super.onPlayerError(error)
-        println("MASUK onPlayerError ${error}")
     }
 
     override fun onPlayerErrorChanged(error: PlaybackException?) {
         super.onPlayerErrorChanged(error)
-        println("MASUK onPlayerErrorChanged ${error}")
     }
 
     /**
@@ -301,21 +296,25 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
      * */
     override fun onPlayerStateChanged(state: MedxPlayerState) {
         if (medxPlayerState != state) {
-            Log.d(
-                this::class.java.simpleName,
-                "Medx-LOG %%% - audio state changed from $medxPlayerState into $state"
-            )
             _medxPlayerState = state
             listener?.onPlayerStateChanged(state)
+            MedxPlayerLogger.info(
+                this::class.java.simpleName,
+                "player state changed into $medxPlayerState"
+            )
         }
     }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
-        println("MASUK onPlaybackStateChanged $playbackState")
         super.onPlaybackStateChanged(playbackState)
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "playback state changed into $playbackState"
+        )
         when (playbackState) {
             Player.STATE_IDLE -> {
-                onPlayerStateChanged(MedxPlayerState.READY)
+                updatePosition(0L)
+                onPlayerStateChanged(MedxPlayerState.IDLE)
             }
 
             Player.STATE_BUFFERING -> {
