@@ -22,7 +22,8 @@ class MedxVideoPlayer(
     val context: Context,
     private val medxResourceManager: IMedxResourceManager = MedxResourceManager()
 ) : IMedxPlayer, Player.Listener {
-    override var exoPlayer: ExoPlayer = ExoPlayer.Builder(context).build()
+    private val appContext = context.applicationContext
+    override var exoPlayer: ExoPlayer = ExoPlayer.Builder(appContext).build()
     private var _position: Long = 0L
     override val position: Long
         get() = _position
@@ -42,6 +43,8 @@ class MedxVideoPlayer(
     }
 
     override fun initialize() {
+        exoPlayer = ExoPlayer.Builder(appContext).build()
+        exoPlayer.removeListener(this)
         exoPlayer.addListener(this)
     }
 
@@ -56,7 +59,7 @@ class MedxVideoPlayer(
     @UnstableApi
     override fun addMediaItems(mediaItems: List<MediaItem>) {
         val mediaSources: List<MediaSource> = mediaItems.map { mediaItem ->
-            medxResourceManager.convertMediaItemToMediaSource(context, mediaItem)
+            medxResourceManager.convertMediaItemToMediaSource(appContext, mediaItem)
         }
         exoPlayer.addMediaSources(mediaSources)
     }
@@ -71,7 +74,15 @@ class MedxVideoPlayer(
     override fun pause() = exoPlayer.pause()
 
     override fun stop() = exoPlayer.stop()
-    override fun release() = exoPlayer.release()
+    override fun release() {
+        exoPlayer.removeListener(this)
+        exoPlayer.release()
+        listener = null
+        trackQualities.clear()
+        selectedQualityOverride = null
+        _position = 0L
+        _duration = 0L
+    }
     override fun seekTo(positionMs: Long) = exoPlayer.seekTo(positionMs)
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) =
         exoPlayer.seekTo(mediaItemIndex, positionMs)

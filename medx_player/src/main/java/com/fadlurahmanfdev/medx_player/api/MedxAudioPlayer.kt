@@ -16,6 +16,7 @@ import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 class MedxAudioPlayer(
     val context: Context,
 ) : IMedxPlayer, Player.Listener {
+    private val appContext = context.applicationContext
     override lateinit var exoPlayer: ExoPlayer
     private var _position: Long = 0L
     override val position: Long
@@ -43,7 +44,7 @@ class MedxAudioPlayer(
     }
 
     override fun initialize() {
-        exoPlayer = ExoPlayer.Builder(context).build()
+        exoPlayer = ExoPlayer.Builder(appContext).build()
         exoPlayer.addListener(this)
     }
 
@@ -60,6 +61,7 @@ class MedxAudioPlayer(
         exoPlayer.addMediaSources(mediaSources)
 
     private fun listenPosition() {
+        handler.removeCallbacks(audioPositionRunnable)
         handler.postDelayed(audioPositionRunnable, 250)
     }
 
@@ -81,7 +83,10 @@ class MedxAudioPlayer(
         }
     }
 
-    override fun pause() = exoPlayer.pause()
+    override fun pause() {
+        exoPlayer.pause()
+        handler.removeCallbacks(audioPositionRunnable)
+    }
     override fun stop() {
         listener?.onPlaybackActionChanged(MedxPlaybackAction.STOP)
         exoPlayer.stop()
@@ -89,7 +94,12 @@ class MedxAudioPlayer(
         handler.removeCallbacks(audioPositionRunnable)
     }
 
-    override fun release() = exoPlayer.release()
+    override fun release() {
+        handler.removeCallbacks(audioPositionRunnable)
+        exoPlayer.removeListener(this)
+        exoPlayer.release()
+        listener = null
+    }
     override fun seekTo(positionMs: Long) {
         exoPlayer.seekTo(positionMs)
         _position = positionMs
