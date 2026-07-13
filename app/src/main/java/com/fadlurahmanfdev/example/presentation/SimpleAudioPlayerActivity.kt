@@ -3,7 +3,6 @@ package com.fadlurahmanfdev.example.presentation
 import android.content.ContentResolver
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -18,13 +17,12 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
-import com.fadlurahmanfdev.medx_player.MedxPlayer
+import com.fadlurahmanfdev.medx_player.api.MedxAudioPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerUtilities
 
 class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
-    lateinit var medxAudioPlayer: MedxPlayer
+    lateinit var medxAudioPlayer: MedxAudioPlayer
 
     lateinit var seekBar: SeekBar
 
@@ -56,7 +54,7 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
             insets
         }
 
-        medxAudioPlayer = MedxPlayer(this)
+        medxAudioPlayer = MedxAudioPlayer(this)
         medxAudioPlayer.initialize()
 
         val networkItems = ExampleSongAssetParser.parseMediaItems(this)
@@ -91,39 +89,38 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
         }
 
         ivPlay.setOnClickListener {
+            println("MASUK isPlaying: ${medxAudioPlayer.isPlaying}")
             if (medxAudioPlayer.isPlaying) {
                 medxAudioPlayer.pause()
             } else {
-                medxAudioPlayer.resume()
+                medxAudioPlayer.play()
             }
         }
 
         ivPrevious.setOnClickListener {
             if (medxAudioPlayer.position >= 3L) {
-                medxAudioPlayer.seekToPosition(0L)
+                medxAudioPlayer.seekTo(0L)
             } else if (medxAudioPlayer.hasPreviousMediaItem()) {
-                medxAudioPlayer.skipToPreviousMediaItem()
+                medxAudioPlayer.seekToPreviousMediaItem()
             }
         }
 
         ivNext.setOnClickListener {
-            medxAudioPlayer.skipToNextMediaItem()
+            if (medxAudioPlayer.hasNextMediaItem()) {
+                medxAudioPlayer.seekToNextMediaItem()
+            } else {
+                medxAudioPlayer.seekTo(0, 0)
+            }
         }
 
         ivStop.setOnClickListener {
             medxAudioPlayer.stop()
-            seekBar.progress = 0
-            tvProgress.text = MedxPlayerUtilities.formatDuration(0L)
         }
 
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) {
-                    Log.d(
-                        this@SimpleAudioPlayerActivity::class.java.simpleName,
-                        "on progress changed: $progress"
-                    )
-                    medxAudioPlayer.seekToPosition(progress.toLong())
+                    medxAudioPlayer.seekTo(progress.toLong())
                 }
             }
 
@@ -137,9 +134,8 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
 
         })
 
-        medxAudioPlayer.addListener(this)
-
         medxAudioPlayer.setMediaItems(mediaItems)
+        medxAudioPlayer.addListener(this)
         medxAudioPlayer.prepare(playWhenReady = true)
     }
 

@@ -27,7 +27,15 @@ class MedxVideoPlayer(
     val context: Context,
     private val medxResourceManager: IMedxResourceManager = MedxResourceManager()
 ) : IMedxPlayer, Player.Listener {
-    override lateinit var exoPlayer: ExoPlayer
+    override var exoPlayer: ExoPlayer = ExoPlayer.Builder(context).build()
+    private var _position: Long = 0L
+    override val position: Long
+        get() = _position
+    private var _duration: Long = 0L
+    override val duration: Long
+        get() = _duration
+    override val isPlaying: Boolean
+        get() = exoPlayer.isPlaying
 
     private var listener: Listener? = null
 
@@ -38,16 +46,8 @@ class MedxVideoPlayer(
         this.listener = listener
     }
 
-    override fun initialize(playWhenReady: Boolean) {
-        exoPlayer = ExoPlayer.Builder(context).build()
+    override fun initialize() {
         exoPlayer.addListener(this)
-        exoPlayer.playWhenReady = playWhenReady
-    }
-
-    @UnstableApi
-    override fun initialize(playWhenReady: Boolean, mediaItems: List<MediaItem>) {
-        initialize(playWhenReady)
-        addMediaItems(mediaItems)
     }
 
     @UnstableApi
@@ -98,18 +98,26 @@ class MedxVideoPlayer(
         return Util.inferContentType(localConfiguration.uri)
     }
 
-    override fun prepare() = exoPlayer.prepare()
+    override fun prepare(playWhenReady: Boolean) {
+        exoPlayer.playWhenReady = playWhenReady
+        exoPlayer.prepare()
+    }
 
     override fun play() = exoPlayer.play()
 
     override fun pause() = exoPlayer.pause()
 
     override fun stop() = exoPlayer.stop()
-    override fun seekTo(position: Long) = exoPlayer.seekTo(position)
+    override fun release() = exoPlayer.release()
+    override fun seekTo(positionMs: Long) = exoPlayer.seekTo(positionMs)
+    override fun seekTo(mediaItemIndex: Int, positionMs: Long) =
+        exoPlayer.seekTo(mediaItemIndex, positionMs)
 
-    override fun seekToNextAudio() = exoPlayer.seekToNextMediaItem()
+    override fun hasNextMediaItem(): Boolean = exoPlayer.hasNextMediaItem()
+    override fun seekToNextMediaItem() = exoPlayer.seekToNextMediaItem()
 
-    override fun seekToPreviousAudio() = exoPlayer.seekToPreviousMediaItem()
+    override fun hasPreviousMediaItem(): Boolean = exoPlayer.hasPreviousMediaItem()
+    override fun seekToPreviousMediaItem() = exoPlayer.seekToPreviousMediaItem()
 
     override fun onPlayerError(error: PlaybackException) {
         super.onPlayerError(error)

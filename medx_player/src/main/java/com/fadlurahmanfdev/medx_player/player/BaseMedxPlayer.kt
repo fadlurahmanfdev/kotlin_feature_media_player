@@ -330,7 +330,6 @@ abstract class BaseMedxPlayer(private val context: Context) : IMedxPlayer,
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         super.onIsPlayingChanged(isPlaying)
-        println("MASUK BASEMEDX MEDIA PLAYER $isPlaying")
         listener?.onIsPlayingChanged(isPlaying)
     }
 

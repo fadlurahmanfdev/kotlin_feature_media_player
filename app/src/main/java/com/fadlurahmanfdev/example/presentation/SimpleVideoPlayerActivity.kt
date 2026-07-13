@@ -80,7 +80,7 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
                 }
             }
         )
-        medxVideoPlayer.initialize(playWhenReady = true)
+        medxVideoPlayer.initialize()
         playerView.player = medxVideoPlayer.exoPlayer
         playerView.controllerAutoShow = false
         playerView.useController = false
@@ -194,7 +194,7 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
             )
         )
 
-        medxVideoPlayer.prepare()
+        medxVideoPlayer.prepare(playWhenReady = true)
         updatePlayPauseIcon()
         updateSelectedQualityLabel(medxVideoPlayer.getSelectedVideoQuality())
         handler.post(progressRunnable)
