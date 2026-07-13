@@ -2,18 +2,17 @@ package com.fadlurahmanfdev.medx_player.api
 
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import com.fadlurahmanfdev.medx_player.MedxPlayer
 
 abstract class MedxMediaSessionService: MediaSessionService() {
 
-    lateinit var medxPlayer: MedxPlayer
+    lateinit var medxPlayer: MedxAudioPlayer
     lateinit var mediaSession: MediaSession
 
     abstract val sessionId:String
 
     override fun onCreate() {
         super.onCreate()
-        medxPlayer = MedxPlayer(applicationContext)
+        medxPlayer = MedxAudioPlayer(applicationContext)
         medxPlayer.initialize()
 
         mediaSession = MediaSession.Builder(applicationContext, medxPlayer.exoPlayer)

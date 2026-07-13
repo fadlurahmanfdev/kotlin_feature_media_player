@@ -8,7 +8,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import com.fadlurahmanfdev.medx_player.MedxPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction

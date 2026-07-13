@@ -11,17 +11,12 @@ import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
-import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.hls.HlsMediaSource
-import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.source.MediaSource
-import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import com.fadlurahmanfdev.medx_player.internal.media_source.MedxResourceManager
 import com.fadlurahmanfdev.medx_player.internal.media_source.IMedxResourceManager
 import com.fadlurahmanfdev.medx_player.domain.IMedxPlayer
-import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
+import com.fadlurahmanfdev.medx_player.model.VideoQuality
 
 class MedxVideoPlayer(
     val context: Context,

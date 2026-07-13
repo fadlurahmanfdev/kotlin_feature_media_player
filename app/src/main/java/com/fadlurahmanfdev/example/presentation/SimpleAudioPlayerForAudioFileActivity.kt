@@ -15,13 +15,13 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import com.fadlurahmanfdev.example.R
-import com.fadlurahmanfdev.medx_player.MedxPlayer
+import com.fadlurahmanfdev.medx_player.api.MedxAudioPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerUtilities
 
 class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerListener {
-    lateinit var medxAudioPlayer: MedxPlayer
+    lateinit var medxAudioPlayer: MedxAudioPlayer
 
     lateinit var seekBar: SeekBar
 
@@ -74,8 +74,9 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
             insets
         }
 
-        medxAudioPlayer = MedxPlayer(this)
+        medxAudioPlayer = MedxAudioPlayer(this)
         medxAudioPlayer.initialize()
+        medxAudioPlayer.addListener(this)
 
         mediaItems = arrayListOf()
 
@@ -101,11 +102,11 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         }
 
         ivPrevious.setOnClickListener {
-            medxAudioPlayer.skipToPreviousMediaItem()
+            medxAudioPlayer.seekToPreviousMediaItem()
         }
 
         ivNext.setOnClickListener {
-            medxAudioPlayer.skipToNextMediaItem()
+            medxAudioPlayer.seekToNextMediaItem()
         }
 
         ivStop.setOnClickListener {
@@ -121,7 +122,7 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
                         this@SimpleAudioPlayerForAudioFileActivity::class.java.simpleName,
                         "on progress changed: $progress"
                     )
-                    medxAudioPlayer.seekToPosition(progress.toLong())
+                    medxAudioPlayer.seekTo(progress.toLong())
                 }
             }
 
@@ -134,8 +135,6 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
             }
 
         })
-
-        medxAudioPlayer.addListener(this)
     }
 
     override fun onDestroy() {
@@ -154,29 +153,23 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         tvProgress.text = MedxPlayerUtilities.formatDuration(position)
     }
 
-    override fun onPlayerStateChanged(state: MedxPlayerState) {
-        super.onPlayerStateChanged(state)
-        audioState = state
-        when (state) {
-//            MedxPlayerState.BUFFERING, MedxPlayerState.PLAYING -> {
-//                ivPlay.setImageDrawable(
-//                    ContextCompat.getDrawable(
-//                        this,
-//                        R.drawable.baseline_pause_24
-//                    )
-//                )
-//            }
-
-            else -> {
-                ivPlay.setImageDrawable(
-                    ContextCompat.getDrawable(
-                        this,
-                        R.drawable.baseline_play_arrow_24
-                    )
+    override fun onIsPlayingChanged(isPlaying: Boolean) {
+        super.onIsPlayingChanged(isPlaying)
+        if(isPlaying){
+            ivPlay.setImageDrawable(
+                ContextCompat.getDrawable(
+                    this,
+                    R.drawable.baseline_pause_24
                 )
-            }
+            )
+        }else{
+            ivPlay.setImageDrawable(
+                ContextCompat.getDrawable(
+                    this,
+                    R.drawable.baseline_play_arrow_24
+                )
+            )
         }
-        Log.d(this::class.java.simpleName, "Medx-LOG %%% - receive info state: $state")
     }
 
     override fun onDurationChanged(duration: Long) {

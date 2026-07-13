@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.data.model
+package com.fadlurahmanfdev.medx_player.model
 
 import android.os.Parcelable
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState

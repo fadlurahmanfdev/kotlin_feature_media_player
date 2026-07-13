@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.domain.model
+package com.fadlurahmanfdev.medx_player.model
 
 import androidx.media3.common.Format
 import androidx.media3.common.TrackGroup

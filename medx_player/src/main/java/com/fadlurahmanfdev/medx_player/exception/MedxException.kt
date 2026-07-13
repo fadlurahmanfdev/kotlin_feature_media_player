@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.data.exception
+package com.fadlurahmanfdev.medx_player.exception
 
 data class MedxException(
     val code: String,
