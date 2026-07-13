@@ -11,7 +11,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.core.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.domain.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 
@@ -54,10 +54,12 @@ class MedxAudioPlayer(
     override fun addMediaItems(mediaItems: List<MediaItem>) = exoPlayer.addMediaItems(mediaItems)
 
     @UnstableApi
-    override fun setMediaSources(mediaSources: List<MediaSource>) = exoPlayer.setMediaSources(mediaSources)
+    override fun setMediaSources(mediaSources: List<MediaSource>) =
+        exoPlayer.setMediaSources(mediaSources)
 
     @UnstableApi
-    override fun addMediaSources(mediaSources: List<MediaSource>) = exoPlayer.addMediaSources(mediaSources)
+    override fun addMediaSources(mediaSources: List<MediaSource>) =
+        exoPlayer.addMediaSources(mediaSources)
 
     private fun listenPosition() {
         handler.postDelayed(audioPositionRunnable, 250)
@@ -126,15 +128,14 @@ class MedxAudioPlayer(
     override fun onPlaybackStateChanged(playbackState: Int) {
         super.onPlaybackStateChanged(playbackState)
         when (playbackState) {
-            Player.STATE_IDLE -> listener?.onPlayerStateChanged(MedxPlayerState.IDLE)
-            Player.STATE_BUFFERING -> listener?.onPlayerStateChanged(MedxPlayerState.BUFFERING)
             Player.STATE_READY -> {
                 _duration = exoPlayer.duration
                 listener?.onDurationChanged(duration)
-                listener?.onPlayerStateChanged(MedxPlayerState.READY)
             }
 
-            Player.STATE_ENDED -> listener?.onPlayerStateChanged(MedxPlayerState.ENDED)
+            else -> {}
         }
+
+        listener?.onPlayerStateChanged(MedxPlayerStateMapper.fromPlaybackState(playbackState))
     }
 }
