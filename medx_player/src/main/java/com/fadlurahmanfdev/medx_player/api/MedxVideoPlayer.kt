@@ -45,17 +45,13 @@ class MedxVideoPlayer(
         exoPlayer.addListener(this)
     }
 
-    override fun setMediaSources(mediaSources: List<MediaSource>) {
-        TODO("Not yet implemented")
-    }
+    @UnstableApi
+    override fun setMediaSources(mediaSources: List<MediaSource>) = exoPlayer.setMediaSources(mediaSources)
 
-    override fun addMediaSources(mediaSources: List<MediaSource>) {
-        TODO("Not yet implemented")
-    }
+    @UnstableApi
+    override fun addMediaSources(mediaSources: List<MediaSource>) = exoPlayer.addMediaSources(mediaSources)
 
-    override fun setMediaItems(mediaItems: List<MediaItem>) {
-        TODO("Not yet implemented")
-    }
+    override fun setMediaItems(mediaItems: List<MediaItem>) = exoPlayer.setMediaItems(mediaItems)
 
     @UnstableApi
     override fun addMediaItems(mediaItems: List<MediaItem>) {
@@ -63,21 +59,6 @@ class MedxVideoPlayer(
             medxResourceManager.convertMediaItemToMediaSource(context, mediaItem)
         }
         exoPlayer.addMediaSources(mediaSources)
-    }
-
-    private fun inferContentType(mediaItem: MediaItem): Int {
-        val localConfiguration = mediaItem.localConfiguration ?: return C.CONTENT_TYPE_OTHER
-        val mimeType = localConfiguration.mimeType
-
-        val mimeBasedType = when (mimeType) {
-            MimeTypes.APPLICATION_M3U8 -> C.CONTENT_TYPE_HLS
-            MimeTypes.APPLICATION_MPD -> C.CONTENT_TYPE_DASH
-            MimeTypes.APPLICATION_SS -> C.CONTENT_TYPE_SS
-            else -> C.CONTENT_TYPE_OTHER
-        }
-        if (mimeBasedType != C.CONTENT_TYPE_OTHER) return mimeBasedType
-
-        return Util.inferContentType(localConfiguration.uri)
     }
 
     override fun prepare(playWhenReady: Boolean) {
