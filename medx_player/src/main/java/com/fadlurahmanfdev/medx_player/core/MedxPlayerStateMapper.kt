@@ -2,7 +2,7 @@ package com.fadlurahmanfdev.medx_player.core
 
 import androidx.annotation.IntDef
 import androidx.media3.common.Player
-import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.enums.MedxPlayerState
 
 object MedxPlayerStateMapper {
     fun fromPlaybackState(@Player.State playbackState: Int): MedxPlayerState {

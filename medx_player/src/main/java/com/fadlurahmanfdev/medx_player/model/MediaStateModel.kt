@@ -1,7 +1,7 @@
 package com.fadlurahmanfdev.medx_player.model
 
 import android.os.Parcelable
-import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.enums.MedxPlayerState
 import kotlinx.parcelize.Parcelize
 
 @Parcelize

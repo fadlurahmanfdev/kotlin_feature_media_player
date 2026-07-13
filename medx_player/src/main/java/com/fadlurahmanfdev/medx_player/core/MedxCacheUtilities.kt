@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.utilities
+package com.fadlurahmanfdev.medx_player.core
 
 import android.content.Context
 import androidx.media3.common.util.UnstableApi

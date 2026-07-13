@@ -15,7 +15,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.internal.media_source.MedxResourceManager
 import com.fadlurahmanfdev.medx_player.internal.media_source.IMedxResourceManager
-import com.fadlurahmanfdev.medx_player.domain.IMedxPlayer
+import com.fadlurahmanfdev.medx_player.api.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.model.VideoQuality
 
 class MedxVideoPlayer(

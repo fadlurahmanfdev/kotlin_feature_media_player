@@ -19,7 +19,7 @@ import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import com.fadlurahmanfdev.medx_player.utilities.MedxCacheUtilities
+import com.fadlurahmanfdev.medx_player.core.MedxCacheUtilities
 
 class MedxResourceManager : IMedxResourceManager {
     private fun inferContentType(mediaItem: MediaItem): Int {

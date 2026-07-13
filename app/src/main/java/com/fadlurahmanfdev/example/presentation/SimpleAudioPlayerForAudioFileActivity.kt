@@ -16,9 +16,9 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.api.MedxAudioPlayer
-import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
-import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
+import com.fadlurahmanfdev.medx_player.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.core.MedxPlayerUtilities
 
 class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerListener {
     lateinit var medxAudioPlayer: MedxAudioPlayer

@@ -10,9 +10,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
-import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.core.MedxPlayerStateMapper
-import com.fadlurahmanfdev.medx_player.domain.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 
 class MedxAudioPlayer(
