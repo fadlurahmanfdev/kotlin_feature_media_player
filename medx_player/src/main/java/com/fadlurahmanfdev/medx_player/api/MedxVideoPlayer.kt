@@ -1,6 +1,8 @@
 package com.fadlurahmanfdev.medx_player.api
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -16,6 +18,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.internal.media_source.MedxResourceManager
 import com.fadlurahmanfdev.medx_player.internal.media_source.IMedxResourceManager
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayer
+import com.fadlurahmanfdev.medx_player.core.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.model.VideoQuality
 
 class MedxVideoPlayer(
@@ -23,7 +26,7 @@ class MedxVideoPlayer(
     private val medxResourceManager: IMedxResourceManager = MedxResourceManager()
 ) : IMedxPlayer, Player.Listener {
     private val appContext = context.applicationContext
-    override var exoPlayer: ExoPlayer = ExoPlayer.Builder(appContext).build()
+    var exoPlayer: ExoPlayer = ExoPlayer.Builder(appContext).build()
     private var _position: Long = 0L
     override val position: Long
         get() = _position
@@ -34,6 +37,16 @@ class MedxVideoPlayer(
         get() = exoPlayer.isPlaying
 
     private var listener: Listener? = null
+
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val positionRunnable = object : Runnable {
+        override fun run() {
+            _position = exoPlayer.currentPosition
+            listener?.onPositionChanged(position)
+            handler.postDelayed(this, 500)
+        }
+    }
 
     private var trackQualities = arrayListOf<VideoQuality>()
     private var selectedQualityOverride: VideoQuality? = null
@@ -49,10 +62,12 @@ class MedxVideoPlayer(
     }
 
     @UnstableApi
-    override fun setMediaSources(mediaSources: List<MediaSource>) = exoPlayer.setMediaSources(mediaSources)
+    override fun setMediaSources(mediaSources: List<MediaSource>) =
+        exoPlayer.setMediaSources(mediaSources)
 
     @UnstableApi
-    override fun addMediaSources(mediaSources: List<MediaSource>) = exoPlayer.addMediaSources(mediaSources)
+    override fun addMediaSources(mediaSources: List<MediaSource>) =
+        exoPlayer.addMediaSources(mediaSources)
 
     override fun setMediaItems(mediaItems: List<MediaItem>) = exoPlayer.setMediaItems(mediaItems)
 
@@ -64,16 +79,32 @@ class MedxVideoPlayer(
         exoPlayer.addMediaSources(mediaSources)
     }
 
+    private fun listenPosition() {
+        handler.removeCallbacks(positionRunnable)
+        handler.postDelayed(positionRunnable, 250)
+    }
+
     override fun prepare(playWhenReady: Boolean) {
         exoPlayer.playWhenReady = playWhenReady
         exoPlayer.prepare()
+
+        if (playWhenReady) {
+            listenPosition()
+        }
     }
 
     override fun play() = exoPlayer.play()
 
-    override fun pause() = exoPlayer.pause()
+    override fun pause() {
+        exoPlayer.pause()
+        handler.removeCallbacks(positionRunnable)
+    }
 
-    override fun stop() = exoPlayer.stop()
+    override fun stop() {
+        exoPlayer.stop()
+        handler.removeCallbacks(positionRunnable)
+    }
+
     override fun release() {
         exoPlayer.removeListener(this)
         exoPlayer.release()
@@ -83,6 +114,7 @@ class MedxVideoPlayer(
         _position = 0L
         _duration = 0L
     }
+
     override fun seekTo(positionMs: Long) = exoPlayer.seekTo(positionMs)
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) =
         exoPlayer.seekTo(mediaItemIndex, positionMs)
@@ -146,6 +178,20 @@ class MedxVideoPlayer(
         listener?.onQualityChanged(selectedQualityOverride)
     }
 
+    override fun onPlaybackStateChanged(playbackState: Int) {
+        super.onPlaybackStateChanged(playbackState)
+        if (playbackState == Player.STATE_READY) {
+            _duration = exoPlayer.duration
+            listener?.onDurationChanged(duration)
+        }
+        listener?.onPlayerStateChanged(MedxPlayerStateMapper.fromPlaybackState(playbackState))
+    }
+
+    override fun onIsPlayingChanged(isPlaying: Boolean) {
+        super.onIsPlayingChanged(isPlaying)
+        listener?.onIsPlayingChanged(isPlaying)
+    }
+
     fun getAvailableVideoQualities(): List<VideoQuality> = trackQualities.toList()
 
     fun getSelectedVideoQuality(): VideoQuality? = selectedQualityOverride
@@ -178,7 +224,7 @@ class MedxVideoPlayer(
         return first.index == second.index && first.trackGroup == second.trackGroup
     }
 
-    interface Listener {
+    interface Listener : IMedxPlayerListener {
         fun onQualityTrackChanged(qualities: List<VideoQuality>)
         fun onQualityChanged(selectedQuality: VideoQuality?)
     }

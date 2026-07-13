@@ -5,7 +5,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 
 interface IMedxPlayer {
-    var exoPlayer: ExoPlayer
 
     val position: Long
 

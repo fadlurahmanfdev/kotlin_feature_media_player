@@ -17,7 +17,7 @@ class MedxAudioPlayer(
     val context: Context,
 ) : IMedxPlayer, Player.Listener {
     private val appContext = context.applicationContext
-    override lateinit var exoPlayer: ExoPlayer
+    lateinit var exoPlayer: ExoPlayer
     private var _position: Long = 0L
     override val position: Long
         get() = _position
@@ -31,7 +31,7 @@ class MedxAudioPlayer(
 
     private val handler = Handler(Looper.getMainLooper())
 
-    private val audioPositionRunnable = object : Runnable {
+    private val positionRunnable = object : Runnable {
         override fun run() {
             _position = exoPlayer.currentPosition
             listener?.onPositionChanged(position)
@@ -41,6 +41,10 @@ class MedxAudioPlayer(
 
     fun addListener(listener: IMedxPlayerListener) {
         this.listener = listener
+    }
+
+    fun removeListener() {
+        this.listener = null
     }
 
     override fun initialize() {
@@ -61,8 +65,8 @@ class MedxAudioPlayer(
         exoPlayer.addMediaSources(mediaSources)
 
     private fun listenPosition() {
-        handler.removeCallbacks(audioPositionRunnable)
-        handler.postDelayed(audioPositionRunnable, 250)
+        handler.removeCallbacks(positionRunnable)
+        handler.postDelayed(positionRunnable, 250)
     }
 
     override fun prepare(playWhenReady: Boolean) {
@@ -85,21 +89,23 @@ class MedxAudioPlayer(
 
     override fun pause() {
         exoPlayer.pause()
-        handler.removeCallbacks(audioPositionRunnable)
+        handler.removeCallbacks(positionRunnable)
     }
+
     override fun stop() {
         listener?.onPlaybackActionChanged(MedxPlaybackAction.STOP)
         exoPlayer.stop()
         seekTo(0)
-        handler.removeCallbacks(audioPositionRunnable)
+        handler.removeCallbacks(positionRunnable)
     }
 
     override fun release() {
-        handler.removeCallbacks(audioPositionRunnable)
+        handler.removeCallbacks(positionRunnable)
         exoPlayer.removeListener(this)
         exoPlayer.release()
         listener = null
     }
+
     override fun seekTo(positionMs: Long) {
         exoPlayer.seekTo(positionMs)
         _position = positionMs
