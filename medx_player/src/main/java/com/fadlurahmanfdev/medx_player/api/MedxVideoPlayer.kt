@@ -18,8 +18,8 @@ import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
-import com.fadlurahmanfdev.medx_player.MedxResourceManager
-import com.fadlurahmanfdev.medx_player.base.IMedxResourceManager
+import com.fadlurahmanfdev.medx_player.internal.media_source.MedxResourceManager
+import com.fadlurahmanfdev.medx_player.internal.media_source.IMedxResourceManager
 import com.fadlurahmanfdev.medx_player.domain.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 
@@ -50,35 +50,22 @@ class MedxVideoPlayer(
         exoPlayer.addListener(this)
     }
 
+    override fun setMediaSources(mediaSources: List<MediaSource>) {
+        TODO("Not yet implemented")
+    }
+
+    override fun addMediaSources(mediaSources: List<MediaSource>) {
+        TODO("Not yet implemented")
+    }
+
+    override fun setMediaItems(mediaItems: List<MediaItem>) {
+        TODO("Not yet implemented")
+    }
+
     @UnstableApi
-    fun addMediaItems(mediaItems: List<MediaItem>) {
+    override fun addMediaItems(mediaItems: List<MediaItem>) {
         val mediaSources: List<MediaSource> = mediaItems.map { mediaItem ->
-            val type = inferContentType(mediaItem)
-            val httpFactory = medxResourceManager.httpDatasourceFactory()
-            val cacheFactory = medxResourceManager.cacheDatasourceFactory(context, httpFactory)
-            when (type) {
-                C.CONTENT_TYPE_HLS -> {
-                    HlsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-                }
-
-                C.CONTENT_TYPE_DASH -> {
-                    DashMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-                }
-
-                C.CONTENT_TYPE_SS -> {
-                    SsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-                }
-
-                C.CONTENT_TYPE_RTSP -> {
-                    RtspMediaSource.Factory().createMediaSource(mediaItem)
-                }
-
-                else -> {
-                    val dataSourceFactory = medxResourceManager.defaultDatasourceFactory(context)
-                    ProgressiveMediaSource.Factory(dataSourceFactory)
-                        .createMediaSource(mediaItem)
-                }
-            }
+            medxResourceManager.convertMediaItemToMediaSource(context, mediaItem)
         }
         exoPlayer.addMediaSources(mediaSources)
     }

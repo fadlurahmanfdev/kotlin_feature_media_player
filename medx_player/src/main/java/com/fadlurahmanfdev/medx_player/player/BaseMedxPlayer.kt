@@ -14,10 +14,10 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import com.fadlurahmanfdev.medx_player.MedxResourceManager
+import com.fadlurahmanfdev.medx_player.internal.media_source.MedxResourceManager
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.base.IMedxResourceManager
+import com.fadlurahmanfdev.medx_player.internal.media_source.IMedxResourceManager
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerLogger

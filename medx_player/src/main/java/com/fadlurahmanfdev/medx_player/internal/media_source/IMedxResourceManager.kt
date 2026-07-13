@@ -1,12 +1,14 @@
-package com.fadlurahmanfdev.medx_player.base
+package com.fadlurahmanfdev.medx_player.internal.media_source
 
 import android.content.Context
+import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.FileDataSource
 import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.exoplayer.source.MediaSource
 
 interface IMedxResourceManager {
     /**
@@ -14,6 +16,7 @@ interface IMedxResourceManager {
      *
      * Used for performing audio player from default datasource.
      * */
+    fun convertMediaItemToMediaSource(context: Context, mediaItem: MediaItem): MediaSource
     fun defaultDatasourceFactory(context: Context): DefaultDataSource.Factory
 
     /**

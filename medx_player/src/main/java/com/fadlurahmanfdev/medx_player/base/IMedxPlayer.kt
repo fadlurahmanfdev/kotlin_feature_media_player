@@ -4,6 +4,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.internal.media_source.IMedxResourceManager
 
 interface IMedxPlayer {
     val medxResourceManager: IMedxResourceManager

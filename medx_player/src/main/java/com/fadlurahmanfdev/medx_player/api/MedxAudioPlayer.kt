@@ -4,30 +4,19 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.dash.DashMediaSource
-import androidx.media3.exoplayer.hls.HlsMediaSource
-import androidx.media3.exoplayer.rtsp.RtspMediaSource
-import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
-import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import com.fadlurahmanfdev.medx_player.MedxResourceManager
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.base.IMedxResourceManager
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.domain.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 
 class MedxAudioPlayer(
     val context: Context,
-    private val medxResourceManager: IMedxResourceManager = MedxResourceManager()
 ) : IMedxPlayer, Player.Listener {
     override lateinit var exoPlayer: ExoPlayer
     private var _position: Long = 0L
@@ -60,53 +49,15 @@ class MedxAudioPlayer(
         exoPlayer.addListener(this)
     }
 
+    override fun setMediaItems(mediaItems: List<MediaItem>) = exoPlayer.setMediaItems(mediaItems)
+
+    override fun addMediaItems(mediaItems: List<MediaItem>) = exoPlayer.addMediaItems(mediaItems)
+
     @UnstableApi
-    fun setMediaItems(mediaItems: List<MediaItem>) {
-        val mediaSources: List<MediaSource> = mediaItems.map { mediaItem ->
-            val type = inferContentType(mediaItem)
-            val httpFactory = medxResourceManager.httpDatasourceFactory()
-            val cacheFactory = medxResourceManager.cacheDatasourceFactory(context, httpFactory)
-            when (type) {
-                C.CONTENT_TYPE_HLS -> {
-                    HlsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-                }
+    override fun setMediaSources(mediaSources: List<MediaSource>) = exoPlayer.setMediaSources(mediaSources)
 
-                C.CONTENT_TYPE_DASH -> {
-                    DashMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-                }
-
-                C.CONTENT_TYPE_SS -> {
-                    SsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-                }
-
-                C.CONTENT_TYPE_RTSP -> {
-                    RtspMediaSource.Factory().createMediaSource(mediaItem)
-                }
-
-                else -> {
-                    val dataSourceFactory = medxResourceManager.defaultDatasourceFactory(context)
-                    ProgressiveMediaSource.Factory(dataSourceFactory)
-                        .createMediaSource(mediaItem)
-                }
-            }
-        }
-        exoPlayer.setMediaSources(mediaSources)
-    }
-
-    private fun inferContentType(mediaItem: MediaItem): Int {
-        val localConfiguration = mediaItem.localConfiguration ?: return C.CONTENT_TYPE_OTHER
-        val mimeType = localConfiguration.mimeType
-
-        val mimeBasedType = when (mimeType) {
-            MimeTypes.APPLICATION_M3U8 -> C.CONTENT_TYPE_HLS
-            MimeTypes.APPLICATION_MPD -> C.CONTENT_TYPE_DASH
-            MimeTypes.APPLICATION_SS -> C.CONTENT_TYPE_SS
-            else -> C.CONTENT_TYPE_OTHER
-        }
-        if (mimeBasedType != C.CONTENT_TYPE_OTHER) return mimeBasedType
-
-        return Util.inferContentType(localConfiguration.uri)
-    }
+    @UnstableApi
+    override fun addMediaSources(mediaSources: List<MediaSource>) = exoPlayer.addMediaSources(mediaSources)
 
     private fun listenPosition() {
         handler.postDelayed(audioPositionRunnable, 250)
