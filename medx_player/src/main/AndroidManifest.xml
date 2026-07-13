@@ -38,7 +38,7 @@
         </service>
 
         <service
-            android:name=".service.MedxMediaSessionService"
+            android:name=".api.MedxMediaSessionService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback"/>
     </application>

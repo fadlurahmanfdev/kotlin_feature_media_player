@@ -12,7 +12,7 @@ import com.fadlurahmanfdev.medx_player.MedxPlayer
 import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
-import com.fadlurahmanfdev.medx_player.service.MedxMediaSessionService
+import com.fadlurahmanfdev.medx_player.api.MedxMediaSessionService
 import com.fadlurahmanfdev.medx_player.utilities.MedxPlayerLogger
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.Runnable

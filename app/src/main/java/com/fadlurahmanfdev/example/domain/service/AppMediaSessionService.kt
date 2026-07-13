@@ -1,6 +1,6 @@
 package com.fadlurahmanfdev.example.domain.service
 
-import com.fadlurahmanfdev.medx_player.service.MedxMediaSessionService
+import com.fadlurahmanfdev.medx_player.api.MedxMediaSessionService
 
 class AppMediaSessionService : MedxMediaSessionService() {
     override val sessionId: String = "audio_player"
