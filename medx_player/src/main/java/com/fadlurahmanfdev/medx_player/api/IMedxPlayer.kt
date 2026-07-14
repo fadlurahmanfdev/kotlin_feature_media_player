@@ -1,7 +1,6 @@
 package com.fadlurahmanfdev.medx_player.api
 
 import androidx.media3.common.MediaItem
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 
 interface IMedxPlayer {
@@ -10,7 +9,7 @@ interface IMedxPlayer {
 
     val duration: Long
     val isPlaying: Boolean
-    fun initialize()
+    fun initialize(listener: IMedxPlayerListener?)
     fun setMediaSources(mediaSources: List<MediaSource>)
     fun addMediaSources(mediaSources: List<MediaSource>)
     fun setMediaItems(mediaItems: List<MediaItem>)

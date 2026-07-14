@@ -13,7 +13,7 @@ abstract class MedxMediaSessionService: MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         medxPlayer = MedxAudioPlayer(applicationContext)
-        medxPlayer.initialize()
+        medxPlayer.initialize(object : IMedxPlayerListener {})
 
         mediaSession = MediaSession.Builder(applicationContext, medxPlayer.exoPlayer)
             .setId(sessionId)

@@ -55,7 +55,7 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
         }
 
         medxAudioPlayer = MedxAudioPlayer(this)
-        medxAudioPlayer.initialize()
+        medxAudioPlayer.initialize(this)
 
         val networkItems = ExampleSongAssetParser.parseMediaItems(this)
         mediaItems = if (networkItems.isNotEmpty()) {
@@ -89,7 +89,6 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
         }
 
         ivPlay.setOnClickListener {
-            println("MASUK isPlaying: ${medxAudioPlayer.isPlaying}")
             if (medxAudioPlayer.isPlaying) {
                 medxAudioPlayer.pause()
             } else {
@@ -135,7 +134,6 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
         })
 
         medxAudioPlayer.setMediaItems(mediaItems)
-        medxAudioPlayer.addListener(this)
         medxAudioPlayer.prepare(playWhenReady = true)
     }
 

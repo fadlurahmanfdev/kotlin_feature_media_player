@@ -75,8 +75,7 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         }
 
         medxAudioPlayer = MedxAudioPlayer(this)
-        medxAudioPlayer.initialize()
-        medxAudioPlayer.addListener(this)
+        medxAudioPlayer.initialize(this)
 
         mediaItems = arrayListOf()
 

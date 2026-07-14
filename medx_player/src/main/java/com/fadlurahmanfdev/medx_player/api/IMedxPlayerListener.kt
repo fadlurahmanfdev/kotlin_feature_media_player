@@ -5,6 +5,8 @@ import com.fadlurahmanfdev.medx_player.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 
 interface IMedxPlayerListener {
+    fun onPlayerInitialized() {}
+    fun onPlayerReleased() {}
     /**
      * this function triggered when state of audio player changed.
      *

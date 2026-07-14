@@ -13,14 +13,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.api.MedxVideoPlayer
 import com.fadlurahmanfdev.medx_player.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.core.MedxPlayerUtilities
-import com.fadlurahmanfdev.medx_player.enums.MedxPlayerState
 
 class SimpleVideoPlayerActivity : AppCompatActivity() {
     private lateinit var medxVideoPlayer: MedxVideoPlayer
@@ -60,7 +58,7 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
         ivQuality = findViewById(R.id.ivQuality)
 
         medxVideoPlayer = MedxVideoPlayer(this)
-        medxVideoPlayer.addListener(
+        medxVideoPlayer.setVideoListener(
             object : MedxVideoPlayer.Listener {
                 override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
                     availableQualities = qualities
@@ -71,12 +69,7 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
                 }
             }
         )
-        medxVideoPlayer.initialize()
-        playerView.player = medxVideoPlayer.exoPlayer
-        playerView.controllerAutoShow = false
-        playerView.useController = false
-
-        medxVideoPlayer.addListener(object : MedxVideoPlayer.Listener {
+        medxVideoPlayer.initialize(object : MedxVideoPlayer.Listener {
             override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
 
             }
@@ -100,6 +93,9 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
                 updatePlayPauseIcon(isPlaying)
             }
         })
+        playerView.player = medxVideoPlayer.exoPlayer
+        playerView.controllerAutoShow = false
+        playerView.useController = false
 
         seekBar.setOnSeekBarChangeListener(
             object : SeekBar.OnSeekBarChangeListener {
