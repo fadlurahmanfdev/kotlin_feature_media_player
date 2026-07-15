@@ -16,9 +16,11 @@ import com.fadlurahmanfdev.medx_player.api.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
+import com.fadlurahmanfdev.medx_player.domain.exception.MedxException
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
+import com.fadlurahmanfdev.medx_player.internal.constant.MedxErrorConstant
 
-open class MedxPlayerEngine<T: IMedxPlayerListener>(
+open class MedxPlayerEngine<T : IMedxPlayerListener>(
     open val context: Context,
 ) : IMedxPlayer, Player.Listener {
     companion object {
@@ -41,7 +43,7 @@ open class MedxPlayerEngine<T: IMedxPlayerListener>(
 
     private val positionRunnable = object : Runnable {
         override fun run() {
-            _position = exoPlayer.currentPosition
+            _position = requirePlayer().currentPosition
             listener?.onPositionChanged(position)
             handler.postDelayed(this, POSITION_UPDATE_INTERVAL_MS)
         }
@@ -50,22 +52,22 @@ open class MedxPlayerEngine<T: IMedxPlayerListener>(
     fun initialize(listener: T) {
         if (::exoPlayer.isInitialized) return
         exoPlayer = ExoPlayer.Builder(context).build()
-        exoPlayer.addListener(this)
+        requirePlayer().addListener(this)
         this.listener = listener
         this.listener?.onPlayerInitialized()
     }
 
-    override fun setMediaItems(mediaItems: List<MediaItem>) = exoPlayer.setMediaItems(mediaItems)
+    override fun setMediaItems(mediaItems: List<MediaItem>) = requirePlayer().setMediaItems(mediaItems)
 
-    override fun addMediaItems(mediaItems: List<MediaItem>) = exoPlayer.addMediaItems(mediaItems)
+    override fun addMediaItems(mediaItems: List<MediaItem>) = requirePlayer().addMediaItems(mediaItems)
 
     @UnstableApi
     override fun setMediaSources(mediaSources: List<MediaSource>) =
-        exoPlayer.setMediaSources(mediaSources)
+        requirePlayer().setMediaSources(mediaSources)
 
     @UnstableApi
     override fun addMediaSources(mediaSources: List<MediaSource>) =
-        exoPlayer.addMediaSources(mediaSources)
+        requirePlayer().addMediaSources(mediaSources)
 
     private fun listenPosition() {
         handler.removeCallbacks(positionRunnable)
@@ -78,8 +80,8 @@ open class MedxPlayerEngine<T: IMedxPlayerListener>(
 
     override fun prepare(playWhenReady: Boolean) {
         listener?.onPlaybackActionChanged(MedxPlaybackAction.PREPARE)
-        exoPlayer.playWhenReady = playWhenReady
-        exoPlayer.prepare()
+        requirePlayer().playWhenReady = playWhenReady
+        requirePlayer().prepare()
 
         if (playWhenReady) {
             listenPosition()
@@ -90,23 +92,23 @@ open class MedxPlayerEngine<T: IMedxPlayerListener>(
 
     override fun play() {
         listener?.onPlaybackActionChanged(MedxPlaybackAction.PLAY)
-        if (exoPlayer.playbackState == Player.STATE_IDLE) {
+        if (requirePlayer().playbackState == Player.STATE_IDLE) {
             prepare(playWhenReady = true)
-        } else if(exoPlayer.playbackState == Player.STATE_READY) {
-            exoPlayer.play()
+        } else if (requirePlayer().playbackState == Player.STATE_READY) {
+            requirePlayer().play()
         }
         listenPosition()
     }
 
     override fun pause() {
         listener?.onPlaybackActionChanged(MedxPlaybackAction.PAUSE)
-        exoPlayer.pause()
+        requirePlayer().pause()
         stopListenPosition()
     }
 
     override fun stop() {
         listener?.onPlaybackActionChanged(MedxPlaybackAction.STOP)
-        exoPlayer.stop()
+        requirePlayer().stop()
         seekTo(0)
         stopListenPosition()
     }
@@ -114,28 +116,28 @@ open class MedxPlayerEngine<T: IMedxPlayerListener>(
     override fun release() {
         if (!::exoPlayer.isInitialized) return
         stop()
-        exoPlayer.release()
+        requirePlayer().release()
         listener?.onPlayerReleased()
         listener = null
     }
 
     override fun seekTo(positionMs: Long) {
-        exoPlayer.seekTo(positionMs)
+        requirePlayer().seekTo(positionMs)
         _position = positionMs
         listener?.onPositionChanged(positionMs)
     }
 
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) {
-        exoPlayer.seekTo(mediaItemIndex, positionMs)
+        requirePlayer().seekTo(mediaItemIndex, positionMs)
         _position = positionMs
         listener?.onPositionChanged(positionMs)
     }
 
-    override fun hasNextMediaItem(): Boolean = exoPlayer.hasNextMediaItem()
-    override fun seekToNextMediaItem() = exoPlayer.seekToNextMediaItem()
+    override fun hasNextMediaItem(): Boolean = requirePlayer().hasNextMediaItem()
+    override fun seekToNextMediaItem() = requirePlayer().seekToNextMediaItem()
 
-    override fun hasPreviousMediaItem(): Boolean = exoPlayer.hasPreviousMediaItem()
-    override fun seekToPreviousMediaItem() = exoPlayer.seekToPreviousMediaItem()
+    override fun hasPreviousMediaItem(): Boolean = requirePlayer().hasPreviousMediaItem()
+    override fun seekToPreviousMediaItem() = requirePlayer().seekToPreviousMediaItem()
 
     override fun onPlayerError(error: PlaybackException) {
         super.onPlayerError(error)
@@ -156,7 +158,7 @@ open class MedxPlayerEngine<T: IMedxPlayerListener>(
         super.onPlaybackStateChanged(playbackState)
         when (playbackState) {
             Player.STATE_READY -> {
-                _duration = exoPlayer.duration
+                _duration = requirePlayer().duration
                 listener?.onDurationChanged(duration)
             }
 
@@ -169,6 +171,11 @@ open class MedxPlayerEngine<T: IMedxPlayerListener>(
     override fun onTracksChanged(tracks: Tracks) {
         super.onTracksChanged(tracks)
         listener?.onTracksChanged(tracks)
+    }
+
+    private fun requirePlayer(): ExoPlayer {
+        if (!::exoPlayer.isInitialized) throw MedxErrorConstant.EXOPLAYER_NOT_INITIALIZED
+        return exoPlayer
     }
 
 //    override fun onTracksChanged(tracks: Tracks) {

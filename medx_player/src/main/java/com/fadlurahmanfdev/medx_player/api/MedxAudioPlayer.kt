@@ -11,9 +11,9 @@ class MedxAudioPlayer(context: Context) : IMedxPlayer {
     private val engine: MedxPlayerEngine<IMedxPlayerListener> = MedxPlayerEngine(context)
     val exoPlayer: ExoPlayer get() = engine.exoPlayer
 
-    override val position: Long = engine.position
-    override val duration: Long = engine.duration
-    override val isPlaying: Boolean = engine.isPlaying
+    override val position: Long get() = engine.position
+    override val duration: Long get() = engine.duration
+    override val isPlaying: Boolean get() = engine.isPlaying
 
     fun initialize(listener: IMedxPlayerListener) = engine.initialize(listener)
 

@@ -35,7 +35,7 @@ class MedxVideoPlayerV2(
 
     override fun addMediaItems(mediaItems: List<MediaItem>) = engine.addMediaItems(mediaItems)
 
-    override fun prepare(playWhenReady: Boolean) = engine.prepare(playWhenReady = true)
+    override fun prepare(playWhenReady: Boolean) = engine.prepare(playWhenReady = playWhenReady)
 
     override fun play() = engine.play()
 
