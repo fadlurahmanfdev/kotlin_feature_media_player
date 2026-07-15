@@ -4,9 +4,11 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
@@ -14,10 +16,11 @@ import com.fadlurahmanfdev.medx_player.api.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
+import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 
-abstract class MedxPlayerEngine<T: IMedxPlayerListener>(
+open class MedxPlayerEngine<T: IMedxPlayerListener>(
     open val context: Context,
-) : IMedxPlayer<T>, Player.Listener {
+) : IMedxPlayer, Player.Listener {
     companion object {
         private const val POSITION_UPDATE_INTERVAL_MS: Long = 500
     }
@@ -44,15 +47,13 @@ abstract class MedxPlayerEngine<T: IMedxPlayerListener>(
         }
     }
 
-    override fun initialize(listener: T) {
+    fun initialize(listener: T) {
         if (::exoPlayer.isInitialized) return
         exoPlayer = ExoPlayer.Builder(context).build()
         exoPlayer.addListener(this)
         this.listener = listener
         this.listener?.onPlayerInitialized()
     }
-
-
 
     override fun setMediaItems(mediaItems: List<MediaItem>) = exoPlayer.setMediaItems(mediaItems)
 
@@ -164,4 +165,52 @@ abstract class MedxPlayerEngine<T: IMedxPlayerListener>(
 
         listener?.onPlayerStateChanged(MedxPlayerStateMapper.fromPlaybackState(playbackState))
     }
+
+    override fun onTracksChanged(tracks: Tracks) {
+        super.onTracksChanged(tracks)
+        listener?.onTracksChanged(tracks)
+    }
+
+//    override fun onTracksChanged(tracks: Tracks) {
+//        super.onTracksChanged(tracks)
+//
+//        val discoveredQualities = arrayListOf<VideoQuality>()
+//        tracks.groups.forEach { group ->
+//            if (group.type == C.TRACK_TYPE_VIDEO) {
+//                for (i in 0 until group.length) {
+//                    if (!group.isTrackSupported(i)) continue
+//
+//                    val format = group.getTrackFormat(i)
+//                    discoveredQualities.add(
+//                        VideoQuality(format = format, trackGroup = group.mediaTrackGroup, index = i)
+//                    )
+//                }
+//            } else if (group.type == C.TRACK_TYPE_TEXT) {
+//                for (i in 0 until group.length) {
+//                    if (!group.isTrackSupported(i)) continue
+//
+//                    val format = group.getTrackFormat(i)
+//                    println("masuk language: ${format.language}")
+//                    println("masuk label: ${format.label}")
+//                    println("masuk sampleMimeType: ${format.sampleMimeType}")
+//                    println("masuk isTrackSelected: ${group.isTrackSelected(i)}")
+//                    println("masuk isTrackSupported: ${group.isTrackSupported(i)}")
+//                }
+//            }
+//        }
+//
+//        val trackQualities = ArrayList(
+//            discoveredQualities.sortedWith(
+//                compareByDescending<VideoQuality> { it.format.height }
+//                    .thenByDescending { it.format.bitrate }
+//            )
+//        )
+//
+//        selectedQualityOverride = selectedQualityOverride?.let { selected ->
+//            trackQualities.find { isSameQuality(it, selected) }
+//        }
+//
+//        listener?.onQualityTrackChanged(trackQualities)
+//        listener?.onQualityChanged(selectedQualityOverride)
+//    }
 }

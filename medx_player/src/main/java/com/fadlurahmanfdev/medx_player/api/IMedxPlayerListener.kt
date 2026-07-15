@@ -1,6 +1,7 @@
 package com.fadlurahmanfdev.medx_player.api
 
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Tracks
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
 
@@ -39,4 +40,5 @@ interface IMedxPlayerListener {
      * @param isPlaying whether the media is playing.
      * */
     fun onIsPlayingChanged(isPlaying: Boolean) {}
+    fun onTracksChanged(tracks: Tracks) {}
 }

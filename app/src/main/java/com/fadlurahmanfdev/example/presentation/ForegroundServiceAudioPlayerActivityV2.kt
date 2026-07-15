@@ -17,8 +17,8 @@ import androidx.media3.common.util.UnstableApi
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.domain.service.AppMediaSessionService
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
-import com.fadlurahmanfdev.medx_player.api.MedxSessionServiceManager
-import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
+import com.fadlurahmanfdev.medx_player.api.IMedxMediaSessionListener
+import com.fadlurahmanfdev.medx_player.api.MedXMediaSessionServicePlayer
 import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
 
 class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
@@ -33,8 +33,7 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
     lateinit var tvDuration: TextView
 
     private lateinit var mediaItems: List<MediaItem>
-
-    private var medxSessionServiceManager = MedxSessionServiceManager()
+    private lateinit var medXMediaSessionServicePlayer: MedXMediaSessionServicePlayer
 
     @UnstableApi
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,41 +81,40 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
         }
 
         ivPlay.setOnClickListener {
-            if (medxSessionServiceManager.isPlaying) {
-                medxSessionServiceManager.pause()
+            if (medXMediaSessionServicePlayer.isPlaying) {
+                medXMediaSessionServicePlayer.pause()
             } else {
-                medxSessionServiceManager.play()
+                medXMediaSessionServicePlayer.play()
             }
         }
 
         ivStop.setOnClickListener {
-            medxSessionServiceManager.stop()
+            medXMediaSessionServicePlayer.stop()
         }
 
         ivPrevious.setOnClickListener {
-            if (medxSessionServiceManager.mediaController.hasPreviousMediaItem()) {
-                medxSessionServiceManager.seekToPreviousMediaItem()
+            if (medXMediaSessionServicePlayer.hasPreviousMediaItem()) {
+                medXMediaSessionServicePlayer.seekToPreviousMediaItem()
             } else {
-                medxSessionServiceManager.seekTo(0)
+                medXMediaSessionServicePlayer.seekTo(0)
             }
         }
 
         ivNext.setOnClickListener {
-            if (medxSessionServiceManager.mediaController.hasNextMediaItem()) {
-                medxSessionServiceManager.seekTo(0, 0)
+            if (medXMediaSessionServicePlayer.hasNextMediaItem()) {
+                medXMediaSessionServicePlayer.seekTo(0, 0)
             } else {
-                medxSessionServiceManager.seekToNextMediaItem()
+                medXMediaSessionServicePlayer.seekToNextMediaItem()
             }
         }
 
-        medxSessionServiceManager.initialize(
-            this,
-            mediaPreparationListener = object : MedxSessionServiceManager.MediaPreparationListener {
+        medXMediaSessionServicePlayer = MedXMediaSessionServicePlayer(applicationContext)
+        medXMediaSessionServicePlayer.initialize(
+            listener = object : IMedxMediaSessionListener {
                 override fun onReady() {
                     playOrContinueSong()
                 }
-            },
-            mediaPlayerListener = object : IMedxPlayerListener {
+
                 override fun onPositionChanged(position: Long) {
                     super.onPositionChanged(position)
                     seekBar.progress = position.toInt()
@@ -153,7 +151,7 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
     }
 
     private fun playOrContinueSong() {
-        medxSessionServiceManager.setMediaItems(mediaItems)
-        medxSessionServiceManager.prepare(playWhenReady = true)
+        medXMediaSessionServicePlayer.setMediaItems(mediaItems)
+        medXMediaSessionServicePlayer.prepare(playWhenReady = true)
     }
 }
