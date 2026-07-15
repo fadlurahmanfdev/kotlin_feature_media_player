@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.constant
+package com.fadlurahmanfdev.medx_player.internal.constant
 
 import com.fadlurahmanfdev.medx_player.domain.exception.MedxException
 

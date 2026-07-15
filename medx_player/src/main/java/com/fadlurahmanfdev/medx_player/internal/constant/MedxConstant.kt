@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.constant
+package com.fadlurahmanfdev.medx_player.internal.constant
 
 object MedxConstant {
     const val ACTION_PLAY_AUDIO =
