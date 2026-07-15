@@ -19,7 +19,7 @@ import com.fadlurahmanfdev.example.domain.service.AppMediaSessionService
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
 import com.fadlurahmanfdev.medx_player.api.MedxSessionServiceManager
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.core.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
 
 class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
 

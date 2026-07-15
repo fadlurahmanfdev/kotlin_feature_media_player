@@ -19,7 +19,7 @@ import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.api.IMedxVideoPlayerListener
 import com.fadlurahmanfdev.medx_player.api.MedxVideoPlayer
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
-import com.fadlurahmanfdev.medx_player.core.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
 
 class SimpleVideoPlayerActivity : AppCompatActivity() {
     private lateinit var medxVideoPlayer: MedxVideoPlayer

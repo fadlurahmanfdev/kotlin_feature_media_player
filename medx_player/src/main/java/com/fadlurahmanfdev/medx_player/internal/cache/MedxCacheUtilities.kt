@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.core
+package com.fadlurahmanfdev.medx_player.internal.cache
 
 import android.content.Context
 import androidx.media3.common.util.UnstableApi
@@ -9,8 +9,6 @@ import java.io.File
 
 @UnstableApi
 object MedxCacheUtilities {
-
-    // cache ditaro sini karena cuman boleh singleton
     private lateinit var downloadCache: SimpleCache
 
     fun getSimpleCache(context: Context): SimpleCache {

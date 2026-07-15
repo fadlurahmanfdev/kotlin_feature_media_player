@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.core
+package com.fadlurahmanfdev.medx_player.internal.mapper
 
 import androidx.media3.common.Player
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState

@@ -18,7 +18,7 @@ import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.api.MedxAudioPlayer
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
-import com.fadlurahmanfdev.medx_player.core.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
 
 class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerListener {
     lateinit var medxAudioPlayer: MedxAudioPlayer

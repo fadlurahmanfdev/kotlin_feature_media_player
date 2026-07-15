@@ -12,7 +12,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.core.MedxPlayerStateMapper
+import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
 
 abstract class MedxPlayerEngine<T: IMedxPlayerListener>(

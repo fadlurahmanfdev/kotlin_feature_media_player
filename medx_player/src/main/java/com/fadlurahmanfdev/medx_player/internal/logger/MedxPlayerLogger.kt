@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.core
+package com.fadlurahmanfdev.medx_player.internal.logger
 
 import android.util.Log
 
