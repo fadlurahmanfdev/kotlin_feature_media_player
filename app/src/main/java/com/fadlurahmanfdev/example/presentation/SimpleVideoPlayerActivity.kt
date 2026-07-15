@@ -18,7 +18,7 @@ import androidx.media3.ui.PlayerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.api.IMedxVideoPlayerListener
 import com.fadlurahmanfdev.medx_player.api.MedxVideoPlayer
-import com.fadlurahmanfdev.medx_player.model.VideoQuality
+import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.core.MedxPlayerUtilities
 
 class SimpleVideoPlayerActivity : AppCompatActivity() {

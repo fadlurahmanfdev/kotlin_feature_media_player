@@ -1,23 +1,11 @@
 package com.fadlurahmanfdev.medx_player.api
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
-import android.util.Log
 import androidx.media3.common.C
-import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.MediaSource
-import com.fadlurahmanfdev.medx_player.internal.media_source.MedxResourceManager
-import com.fadlurahmanfdev.medx_player.internal.media_source.IMedxResourceManager
-import com.fadlurahmanfdev.medx_player.core.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.internal.player.MedxPlayerEngine
-import com.fadlurahmanfdev.medx_player.model.VideoQuality
+import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 
 class MedxVideoPlayer(
     override val context: Context,

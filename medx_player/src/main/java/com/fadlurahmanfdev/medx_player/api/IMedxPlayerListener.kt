@@ -1,8 +1,8 @@
 package com.fadlurahmanfdev.medx_player.api
 
 import androidx.media3.common.MediaMetadata
-import com.fadlurahmanfdev.medx_player.enums.MedxPlayerState
-import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
+import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
 
 interface IMedxPlayerListener {
     fun onPlayerInitialized() {}
