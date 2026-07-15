@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.fadlurahmanfdev.medx_player.internal.constant.MedxErrorConstant
 import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.internal.player.MedxPositionUpdateDispatcher
 import com.google.common.util.concurrent.MoreExecutors
@@ -16,11 +17,11 @@ class MedXMediaSessionServicePlayer(
     private val context: Context,
 ) : IMedxPlayer {
     override val position: Long
-        get() = mediaController.currentPosition
+        get() = requireController().currentPosition
     override val duration: Long
-        get() = mediaController.duration
+        get() = requireController().duration
     override val isPlaying: Boolean
-        get() = mediaController.isPlaying
+        get() = requireController().isPlaying
 
     private var listener: IMedxMediaSessionListener? = null
 
@@ -40,7 +41,7 @@ class MedXMediaSessionServicePlayer(
     }
 
     private fun startListenPlayer() {
-        mediaController.addListener(object : Player.Listener {
+        requireController().addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 super.onPlaybackStateChanged(playbackState)
                 if (playbackState == Player.STATE_READY) {
@@ -73,39 +74,41 @@ class MedXMediaSessionServicePlayer(
 
     @UnstableApi
     override fun setMediaSources(mediaSources: List<MediaSource>) =
-        mediaController.setMediaItems(mediaSources.map { mediaSource -> mediaSource.mediaItem })
+        requireController().setMediaItems(mediaSources.map { mediaSource -> mediaSource.mediaItem })
 
     @UnstableApi
     override fun addMediaSources(mediaSources: List<MediaSource>) =
-        mediaController.addMediaItems(mediaSources.map { mediaSource -> mediaSource.mediaItem })
+        requireController().addMediaItems(mediaSources.map { mediaSource -> mediaSource.mediaItem })
 
     override fun setMediaItems(mediaItems: List<MediaItem>) =
-        mediaController.setMediaItems(mediaItems)
+        requireController().setMediaItems(mediaItems)
 
     override fun addMediaItems(mediaItems: List<MediaItem>) =
-        mediaController.addMediaItems(mediaItems)
+        requireController().addMediaItems(mediaItems)
 
     override fun prepare(playWhenReady: Boolean) {
-        mediaController.playWhenReady = playWhenReady
-        mediaController.prepare()
+        requireController().playWhenReady = playWhenReady
+        requireController().prepare()
 
         if (playWhenReady) {
             startListenPosition()
+        } else {
+            stopListenPosition()
         }
     }
 
     override fun play() {
-        mediaController.play()
+        requireController().play()
         startListenPosition()
     }
 
     override fun pause() {
-        mediaController.pause()
+        requireController().pause()
         stopListenPosition()
     }
 
     override fun stop() {
-        mediaController.stop()
+        requireController().stop()
         stopListenPosition()
         listener?.onIsPlayingChanged(false)
         seekTo(0)
@@ -113,24 +116,30 @@ class MedXMediaSessionServicePlayer(
 
     override fun seekTo(positionMs: Long) {
         listener?.onPositionChanged(positionMs)
-        mediaController.seekTo(positionMs)
+        requireController().seekTo(positionMs)
     }
 
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) {
         listener?.onPositionChanged(positionMs)
-        mediaController.seekTo(mediaItemIndex, positionMs)
+        requireController().seekTo(mediaItemIndex, positionMs)
     }
 
-    override fun hasNextMediaItem(): Boolean = mediaController.hasNextMediaItem()
+    override fun hasNextMediaItem(): Boolean = requireController().hasNextMediaItem()
 
-    override fun seekToNextMediaItem() = mediaController.seekToNextMediaItem()
+    override fun seekToNextMediaItem() = requireController().seekToNextMediaItem()
 
-    override fun hasPreviousMediaItem(): Boolean = mediaController.hasPreviousMediaItem()
+    override fun hasPreviousMediaItem(): Boolean = requireController().hasPreviousMediaItem()
 
-    override fun seekToPreviousMediaItem() = mediaController.seekToPreviousMediaItem()
+    override fun seekToPreviousMediaItem() = requireController().seekToPreviousMediaItem()
 
     override fun release() {
+        if (!::mediaController.isInitialized) return
         stop()
-        mediaController.release()
+        requireController().release()
+    }
+
+    private fun requireController(): MediaController {
+        if (!::mediaController.isInitialized) throw MedxErrorConstant.MEDIA_CONTROLLER_NOT_INITIALIZED
+        return mediaController
     }
 }
