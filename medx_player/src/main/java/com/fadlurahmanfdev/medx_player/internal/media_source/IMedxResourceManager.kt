@@ -11,6 +11,9 @@ import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.exoplayer.source.MediaSource
 
 interface IMedxResourceManager {
+    fun registerMediaSourceFactory(contentType: Int, factory: IMedxMediaSourceFactory)
+    fun unregisterMediaSourceFactory(contentType: Int)
+
     /**
      * Create Default Datasource Factory.
      *

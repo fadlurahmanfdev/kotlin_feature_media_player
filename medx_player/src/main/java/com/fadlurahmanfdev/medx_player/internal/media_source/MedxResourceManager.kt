@@ -21,7 +21,38 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.fadlurahmanfdev.medx_player.internal.cache.MedxCacheUtilities
 
+@UnstableApi
 class MedxResourceManager : IMedxResourceManager {
+    private val mediaSourceFactories = mutableMapOf<Int, IMedxMediaSourceFactory>()
+
+    init {
+        registerDefaultMediaSourceFactories()
+    }
+
+    @UnstableApi
+    private fun registerDefaultMediaSourceFactories() {
+        registerMediaSourceFactory(C.CONTENT_TYPE_HLS) { mediaItem, cacheFactory ->
+            HlsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
+        }
+        registerMediaSourceFactory(C.CONTENT_TYPE_DASH) { mediaItem, cacheFactory ->
+            DashMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
+        }
+        registerMediaSourceFactory(C.CONTENT_TYPE_SS) { mediaItem, cacheFactory ->
+            SsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
+        }
+        registerMediaSourceFactory(C.CONTENT_TYPE_RTSP) { mediaItem, _ ->
+            RtspMediaSource.Factory().createMediaSource(mediaItem)
+        }
+    }
+
+    override fun registerMediaSourceFactory(contentType: Int, factory: IMedxMediaSourceFactory) {
+        mediaSourceFactories[contentType] = factory
+    }
+
+    override fun unregisterMediaSourceFactory(contentType: Int) {
+        mediaSourceFactories.remove(contentType)
+    }
+
     private fun inferContentType(mediaItem: MediaItem): Int {
         val localConfiguration = mediaItem.localConfiguration ?: return C.CONTENT_TYPE_OTHER
         val mimeType = localConfiguration.mimeType
@@ -37,7 +68,6 @@ class MedxResourceManager : IMedxResourceManager {
         return Util.inferContentType(localConfiguration.uri)
     }
 
-    @UnstableApi
     override fun convertMediaItemToMediaSource(
         context: Context,
         mediaItem: MediaItem
@@ -45,29 +75,14 @@ class MedxResourceManager : IMedxResourceManager {
         val type = inferContentType(mediaItem)
         val httpFactory = httpDatasourceFactory()
         val cacheFactory = cacheDatasourceFactory(context, httpFactory)
-        return when (type) {
-            C.CONTENT_TYPE_HLS -> {
-                HlsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-            }
-
-            C.CONTENT_TYPE_DASH -> {
-                DashMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-            }
-
-            C.CONTENT_TYPE_SS -> {
-                SsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-            }
-
-            C.CONTENT_TYPE_RTSP -> {
-                RtspMediaSource.Factory().createMediaSource(mediaItem)
-            }
-
-            else -> {
-                val dataSourceFactory = defaultDatasourceFactory(context)
-                ProgressiveMediaSource.Factory(dataSourceFactory)
-                    .createMediaSource(mediaItem)
-            }
+        val factory = mediaSourceFactories[type]
+        if (factory != null) {
+            return factory.create(mediaItem, cacheFactory)
         }
+
+        val dataSourceFactory = defaultDatasourceFactory(context)
+        return ProgressiveMediaSource.Factory(dataSourceFactory)
+            .createMediaSource(mediaItem)
     }
     /**
      * Create Default Datasource Factory.
