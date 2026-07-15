@@ -16,6 +16,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import com.fadlurahmanfdev.example.R
+import com.fadlurahmanfdev.medx_player.api.IMedxVideoPlayerListener
 import com.fadlurahmanfdev.medx_player.api.MedxVideoPlayer
 import com.fadlurahmanfdev.medx_player.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.core.MedxPlayerUtilities
@@ -58,25 +59,7 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
         ivQuality = findViewById(R.id.ivQuality)
 
         medxVideoPlayer = MedxVideoPlayer(this)
-        medxVideoPlayer.setVideoListener(
-            object : MedxVideoPlayer.Listener {
-                override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
-                    availableQualities = qualities
-                }
-
-                override fun onQualityChanged(selectedQuality: VideoQuality?) {
-                    updateSelectedQualityLabel(selectedQuality)
-                }
-            }
-        )
-        medxVideoPlayer.initialize(object : MedxVideoPlayer.Listener {
-            override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
-
-            }
-
-            override fun onQualityChanged(selectedQuality: VideoQuality?) {
-
-            }
+        medxVideoPlayer.initialize(object : IMedxVideoPlayerListener {
 
             override fun onPositionChanged(position: Long) {
                 super.onPositionChanged(position)
@@ -91,6 +74,14 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 super.onIsPlayingChanged(isPlaying)
                 updatePlayPauseIcon(isPlaying)
+            }
+
+            override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
+                availableQualities = qualities
+            }
+
+            override fun onQualityChanged(selectedQuality: VideoQuality?) {
+                updateSelectedQualityLabel(selectedQuality)
             }
         })
         playerView.player = medxVideoPlayer.exoPlayer

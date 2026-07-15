@@ -1,0 +1,8 @@
+package com.fadlurahmanfdev.medx_player.api
+
+import com.fadlurahmanfdev.medx_player.model.VideoQuality
+
+interface IMedxVideoPlayerListener : IMedxPlayerListener {
+    fun onQualityTrackChanged(qualities: List<VideoQuality>)
+    fun onQualityChanged(selectedQuality: VideoQuality?)
+}

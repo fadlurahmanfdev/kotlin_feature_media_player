@@ -5,4 +5,4 @@ import com.fadlurahmanfdev.medx_player.internal.player.MedxPlayerEngine
 
 class MedxAudioPlayer(
     override val context: Context,
-) : MedxPlayerEngine(context) {}
+) : MedxPlayerEngine<IMedxPlayerListener>(context) {}

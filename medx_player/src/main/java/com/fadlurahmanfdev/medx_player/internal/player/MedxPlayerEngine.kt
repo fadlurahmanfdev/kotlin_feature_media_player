@@ -15,9 +15,9 @@ import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
 import com.fadlurahmanfdev.medx_player.core.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.enums.MedxPlaybackAction
 
-abstract class MedxPlayerEngine(
+abstract class MedxPlayerEngine<T: IMedxPlayerListener>(
     open val context: Context,
-) : IMedxPlayer, Player.Listener {
+) : IMedxPlayer<T>, Player.Listener {
     companion object {
         private const val POSITION_UPDATE_INTERVAL_MS: Long = 500
     }
@@ -32,7 +32,7 @@ abstract class MedxPlayerEngine(
     override val isPlaying: Boolean
         get() = exoPlayer.isPlaying
 
-    private var listener: IMedxPlayerListener? = null
+    var listener: T? = null
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -44,13 +44,15 @@ abstract class MedxPlayerEngine(
         }
     }
 
-    override fun initialize(listener: IMedxPlayerListener?) {
+    override fun initialize(listener: T) {
         if (::exoPlayer.isInitialized) return
         exoPlayer = ExoPlayer.Builder(context).build()
         exoPlayer.addListener(this)
         this.listener = listener
         this.listener?.onPlayerInitialized()
     }
+
+
 
     override fun setMediaItems(mediaItems: List<MediaItem>) = exoPlayer.setMediaItems(mediaItems)
 

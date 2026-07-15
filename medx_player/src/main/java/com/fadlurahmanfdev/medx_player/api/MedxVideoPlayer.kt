@@ -21,16 +21,10 @@ import com.fadlurahmanfdev.medx_player.model.VideoQuality
 
 class MedxVideoPlayer(
     override val context: Context,
-) : MedxPlayerEngine(context) {
+) : MedxPlayerEngine<IMedxVideoPlayerListener>(context) {
 
     private var trackQualities = arrayListOf<VideoQuality>()
     private var selectedQualityOverride: VideoQuality? = null
-
-    private var videoListener: Listener? = null
-
-    fun setVideoListener(listener: Listener) {
-        this.videoListener = listener
-    }
 
     override fun onTracksChanged(tracks: Tracks) {
         super.onTracksChanged(tracks)
@@ -71,8 +65,8 @@ class MedxVideoPlayer(
             trackQualities.find { isSameQuality(it, selected) }
         }
 
-        videoListener?.onQualityTrackChanged(trackQualities)
-        videoListener?.onQualityChanged(selectedQualityOverride)
+        listener?.onQualityTrackChanged(trackQualities)
+        listener?.onQualityChanged(selectedQualityOverride)
     }
 
     fun getAvailableVideoQualities(): List<VideoQuality> = trackQualities.toList()
@@ -90,7 +84,7 @@ class MedxVideoPlayer(
                 .setOverrideForType(override)
                 .build()
         selectedQualityOverride = quality
-        videoListener?.onQualityChanged(selectedQualityOverride)
+        listener?.onQualityChanged(selectedQualityOverride)
     }
 
     fun clearVideoQualityOverride() {
@@ -100,15 +94,10 @@ class MedxVideoPlayer(
                 .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
                 .build()
         selectedQualityOverride = null
-        videoListener?.onQualityChanged(null)
+        listener?.onQualityChanged(null)
     }
 
     private fun isSameQuality(first: VideoQuality, second: VideoQuality): Boolean {
         return first.index == second.index && first.trackGroup == second.trackGroup
-    }
-
-    interface Listener : IMedxPlayerListener {
-        fun onQualityTrackChanged(qualities: List<VideoQuality>)
-        fun onQualityChanged(selectedQuality: VideoQuality?)
     }
 }
