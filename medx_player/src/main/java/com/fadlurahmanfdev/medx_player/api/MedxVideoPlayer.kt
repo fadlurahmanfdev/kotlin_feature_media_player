@@ -1,14 +1,13 @@
 package com.fadlurahmanfdev.medx_player.api
 
 import android.content.Context
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.internal.player.MedxPlayerEngine
+import com.fadlurahmanfdev.medx_player.internal.player.MedxVideoQualityManager
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 
 class MedxVideoPlayer(
@@ -16,7 +15,8 @@ class MedxVideoPlayer(
 ) : IMedXVideoPlayer {
 
     private val engine: MedxPlayerEngine<IMedxVideoPlayerListener> = MedxPlayerEngine(context)
-    private var listener: IMedxVideoPlayerListener?=null
+    private val qualityManager = MedxVideoQualityManager()
+    private var listener: IMedxVideoPlayerListener? = null
     val exoPlayer: ExoPlayer get() = engine.exoPlayer
 
     override val position: Long get() = engine.position
@@ -59,7 +59,7 @@ class MedxVideoPlayer(
 
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) = engine.seekTo(mediaItemIndex, positionMs)
 
-    override fun hasNextMediaItem(): Boolean= engine.hasNextMediaItem()
+    override fun hasNextMediaItem(): Boolean = engine.hasNextMediaItem()
     override fun seekToNextMediaItem() = engine.seekToNextMediaItem()
 
     override fun hasPreviousMediaItem(): Boolean = engine.hasPreviousMediaItem()
@@ -68,53 +68,20 @@ class MedxVideoPlayer(
 
     override fun release() = engine.release()
 
-    private var trackQualities: List<VideoQuality> = arrayListOf<VideoQuality>()
-    private var selectedQualityOverride: VideoQuality? = null
-
     private fun handleTracksChanged(tracks: Tracks) {
-        val discovered = mutableListOf<VideoQuality>()
-        tracks.groups.forEach { group ->
-            if (group.type != C.TRACK_TYPE_VIDEO) return@forEach
-            for (i in 0 until group.length) {
-                if (!group.isTrackSupported(i)) continue
-                val format = group.getTrackFormat(i)
-                discovered += VideoQuality(
-                    format = format,
-                    trackGroup = group.mediaTrackGroup,
-                    index = i
-                )
-            }
-        }
-        trackQualities = discovered.sortedWith(
-            compareByDescending<VideoQuality> { it.format.height }
-                .thenByDescending { it.format.bitrate }
-        )
-        selectedQualityOverride = selectedQualityOverride?.let { selected ->
-            trackQualities.find { it.index == selected.index && it.trackGroup == selected.trackGroup }
-        }
-        listener?.onQualityTrackChanged(trackQualities)
-        listener?.onQualityChanged(selectedQualityOverride)
+        val selection = qualityManager.onTracksChanged(tracks)
+        listener?.onQualityTrackChanged(selection.availableQualities)
+        listener?.onQualityChanged(selection.selectedQuality)
     }
 
-    fun getAvailableVideoQualities(): List<VideoQuality> = trackQualities
-    fun getSelectedVideoQuality(): VideoQuality? = selectedQualityOverride
+    fun getAvailableVideoQualities(): List<VideoQuality> = qualityManager.getAvailableQualities()
+    fun getSelectedVideoQuality(): VideoQuality? = qualityManager.getSelectedQuality()
     fun selectVideoQuality(quality: VideoQuality) {
-        val override = TrackSelectionOverride(quality.trackGroup, listOf(quality.index))
-        engine.exoPlayer.trackSelectionParameters =
-            engine.exoPlayer.trackSelectionParameters
-                .buildUpon()
-                .setOverrideForType(override)
-                .build()
-        selectedQualityOverride = quality
-        listener?.onQualityChanged(quality)
+        val selectedQuality = qualityManager.select(engine.exoPlayer, quality)
+        listener?.onQualityChanged(selectedQuality)
     }
     fun clearVideoQualityOverride() {
-        engine.exoPlayer.trackSelectionParameters =
-            engine.exoPlayer.trackSelectionParameters
-                .buildUpon()
-                .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                .build()
-        selectedQualityOverride = null
+        qualityManager.clearSelection(engine.exoPlayer)
         listener?.onQualityChanged(null)
     }
 }

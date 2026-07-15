@@ -1,10 +1,7 @@
 package com.fadlurahmanfdev.medx_player.internal.player
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -14,11 +11,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayer
 import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
-import com.fadlurahmanfdev.medx_player.domain.exception.MedxException
-import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.internal.constant.MedxErrorConstant
+import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 
 open class MedxPlayerEngine<T : IMedxPlayerListener>(
     open val context: Context,
@@ -39,14 +34,11 @@ open class MedxPlayerEngine<T : IMedxPlayerListener>(
 
     var listener: T? = null
 
-    private val handler = Handler(Looper.getMainLooper())
-
-    private val positionRunnable = object : Runnable {
-        override fun run() {
-            _position = requirePlayer().currentPosition
-            listener?.onPositionChanged(position)
-            handler.postDelayed(this, POSITION_UPDATE_INTERVAL_MS)
-        }
+    private val positionDispatcher = MedxPositionUpdateDispatcher(
+        intervalMs = POSITION_UPDATE_INTERVAL_MS
+    ) {
+        _position = requirePlayer().currentPosition
+        listener?.onPositionChanged(position)
     }
 
     fun initialize(listener: T) {
@@ -70,12 +62,11 @@ open class MedxPlayerEngine<T : IMedxPlayerListener>(
         requirePlayer().addMediaSources(mediaSources)
 
     private fun listenPosition() {
-        handler.removeCallbacks(positionRunnable)
-        handler.postDelayed(positionRunnable, POSITION_UPDATE_INTERVAL_MS)
+        positionDispatcher.start()
     }
 
     private fun stopListenPosition() {
-        handler.removeCallbacks(positionRunnable)
+        positionDispatcher.stop()
     }
 
     override fun prepare(playWhenReady: Boolean) {
@@ -178,46 +169,4 @@ open class MedxPlayerEngine<T : IMedxPlayerListener>(
         return exoPlayer
     }
 
-//    override fun onTracksChanged(tracks: Tracks) {
-//        super.onTracksChanged(tracks)
-//
-//        val discoveredQualities = arrayListOf<VideoQuality>()
-//        tracks.groups.forEach { group ->
-//            if (group.type == C.TRACK_TYPE_VIDEO) {
-//                for (i in 0 until group.length) {
-//                    if (!group.isTrackSupported(i)) continue
-//
-//                    val format = group.getTrackFormat(i)
-//                    discoveredQualities.add(
-//                        VideoQuality(format = format, trackGroup = group.mediaTrackGroup, index = i)
-//                    )
-//                }
-//            } else if (group.type == C.TRACK_TYPE_TEXT) {
-//                for (i in 0 until group.length) {
-//                    if (!group.isTrackSupported(i)) continue
-//
-//                    val format = group.getTrackFormat(i)
-//                    println("masuk language: ${format.language}")
-//                    println("masuk label: ${format.label}")
-//                    println("masuk sampleMimeType: ${format.sampleMimeType}")
-//                    println("masuk isTrackSelected: ${group.isTrackSelected(i)}")
-//                    println("masuk isTrackSupported: ${group.isTrackSupported(i)}")
-//                }
-//            }
-//        }
-//
-//        val trackQualities = ArrayList(
-//            discoveredQualities.sortedWith(
-//                compareByDescending<VideoQuality> { it.format.height }
-//                    .thenByDescending { it.format.bitrate }
-//            )
-//        )
-//
-//        selectedQualityOverride = selectedQualityOverride?.let { selected ->
-//            trackQualities.find { isSameQuality(it, selected) }
-//        }
-//
-//        listener?.onQualityTrackChanged(trackQualities)
-//        listener?.onQualityChanged(selectedQualityOverride)
-//    }
 }

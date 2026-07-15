@@ -2,8 +2,6 @@ package com.fadlurahmanfdev.medx_player.api
 
 import android.content.ComponentName
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -11,8 +9,8 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
+import com.fadlurahmanfdev.medx_player.internal.player.MedxPositionUpdateDispatcher
 import com.google.common.util.concurrent.MoreExecutors
-import kotlinx.coroutines.Runnable
 
 class MedXMediaSessionServicePlayer(
     private val context: Context,
@@ -29,20 +27,16 @@ class MedXMediaSessionServicePlayer(
     private lateinit var sessionToken: SessionToken
     private lateinit var mediaController: MediaController
 
-    private val positionRunnable = object : Runnable {
-        override fun run() {
-            listener?.onPositionChanged(position)
-            handler.postDelayed(this, 250)
-        }
+    private val positionDispatcher = MedxPositionUpdateDispatcher(intervalMs = 250L) {
+        listener?.onPositionChanged(position)
     }
-    private val handler = Handler(Looper.getMainLooper())
+
     private fun startListenPosition() {
-        stopListenPosition()
-        handler.postDelayed(positionRunnable, 250)
+        positionDispatcher.start()
     }
 
     private fun stopListenPosition() {
-        handler.removeCallbacks(positionRunnable)
+        positionDispatcher.stop()
     }
 
     private fun startListenPlayer() {
