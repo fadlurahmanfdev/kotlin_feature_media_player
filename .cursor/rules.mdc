@@ -20,14 +20,13 @@ Rules:
 - Add KDoc or comment for every public API or public Model used by Consumer
 - use simple name for function or API or Model that easily remember (or prefer use my function name)
 - exception have a minimal variable for code:String, message:String, cause:Throwable
-- model & core depends on nothing
-- api depends on model and core
-- internal depends on api, model, and core
+- internal depends on domain
+- api depends on internal and domain
+- domain is independent
 
 Library Directory Structure:
-- model
-- core
 - api
+- domain
 - internal
 
 Documentation:
