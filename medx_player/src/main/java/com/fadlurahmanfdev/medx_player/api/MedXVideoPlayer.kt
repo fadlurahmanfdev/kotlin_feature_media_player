@@ -15,7 +15,17 @@ import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
+/**
+ * Video player implementation with optional quality detection and manual quality selection.
+ *
+ * Accepts [MediaItem] and [MediaSource] queue operations.
+ *
+ * @property context Android context used by player and media-source manager.
+ */
 class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
+    /**
+     * Backing ExoPlayer instance used for rendering video.
+     */
     lateinit var exoPlayer: ExoPlayer
     private val engine = createExoEngine()
     private val qualityManager = MedXVideoQualityManager()
@@ -32,6 +42,11 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     private var listener: IMedXVideoPlayerListener? = null
 
     @UnstableApi
+    /**
+     * Initializes player engine and registers listener callback.
+     *
+     * @param listener listener that receives playback and quality events.
+     */
     override fun initialize(listener: IMedXVideoPlayerListener) {
         this.listener = listener
         medxResourceManager.initialize()

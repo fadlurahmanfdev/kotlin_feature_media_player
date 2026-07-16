@@ -1,282 +1,149 @@
-# Medx Audio Player Library 📻
+# MedX Player Library
 
-A lightweight yet powerful Android audio player library that handles:
+`medx_player` is an Android Kotlin library for beginner-friendly audio and video playback.
 
-- Audio playback operations
-- Media session management
-- Media notifications
+It is built on top of AndroidX Media3 and supports:
+- Audio playback with queue
+- Video playback with queue
+- Video quality detection and manual quality selection
+- Playback through `MediaSession` service
 
-# Installation 💽
+## Requirements
 
-Add the dependency to your build.gradle:
+- Android `minSdk = 23`
+- Kotlin `2.4.0` (project setting)
+- Java/Kotlin target `17`
+
+## Installation
 
 ```kotlin
-implementation("com.fadlurahmanfdev.medx_player:x.y.z")
+implementation("com.fadlurahmanfdev:medx_player:1.0.0")
 ```
 
-# Quick Start 🚀
+## Basic concept
 
-## Initiate Media Item
-
-A MediaItem contains audio metadata including:
-
-- Audio URI (HTTP, Raw Resource, or local file)
-- Title, artist, artwork
-- Media type
+You always work with `MediaItem` first.
 
 ```kotlin
-val mediaItems = arrayListOf<MediaItem>()
-
-// HTTP Audio Example
-mediaItems.add(
+val mediaItems = listOf(
     MediaItem.Builder()
-        .setUri(Uri.parse("https://example.com/audio.mp3"))
+        .setMediaId("song-1")
+        .setUri("https://example.com/audio.mp3")
         .setMediaMetadata(
             MediaMetadata.Builder()
-                .setTitle("Sample Song")
-                .setArtist("Artist Name")
-                .setArtworkUri(Uri.parse("https://example.com/artwork.jpg"))
+                .setTitle("My Song")
+                .setArtist("My Artist")
+                .setAlbumTitle("My Collection")
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                 .build()
         )
         .build()
 )
-
-// Raw Resource Example
-mediaItems.add(
-    MediaItem.Builder()
-        .setUri(
-            Uri.Builder()
-                .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
-                .path(R.raw.audio_file.toString())
-                .build()
-        )
-        // ... metadata ...
-        .build()
-)
 ```
 
-# Implementation Options
-
-## Simple Medx Audio Player (Activity-bound)
-
-Best for short audio playback that should stop when activity finished.
-
-### Initialization
+## Minimal audio example
 
 ```kotlin
-val medxAudioPlayer = MedxAudioPlayer(context)
-medxAudioPlayer.initialize()
-```
+class AudioActivity : AppCompatActivity(), IMedXPlayerListener {
+    private lateinit var player: MedXAudioPlayer
 
-#### Playback Control
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        player = MedXAudioPlayer(this)
+        player.initialize(this)
 
-```kotlin
-// Start playback
-medxAudioPlayer.playMedia(mediaItems)
-
-// Control playback
-medxAudioPlayer.pause()
-medxAudioPlayer.resume()
-medxAudioPlayer.stop()
-medxAudioPlayer.skipToNextMediaItem()
-medxAudioPlayer.skipToPreviousMediaItem()
-medxAudioPlayer.seekToPosition(5000L) // milliseconds
-```
-
-## Foreground Service Medx Audio Player
-
-Best for long-running audio playback that should continue when app is backgrounded.
-
-### Initialization
-
-#### Create Service Class & Create Notification Channel
-
-```kotlin
-class AppMedxAudioPlayerService : BaseMedxAudioPlayerService() {
-    override fun onCreateMedxAudioPlayerService() {
-        // Initialize notification channel
-        createNotificationChannel(
-            channelId = "music_channel",
-            channelName = "Music Playback",
-            importance = NotificationManager.IMPORTANCE_LOW
-        )
+        player.setMediaItems(mediaItems)
+        player.prepare(playWhenReady = true)
     }
 
-    override fun idleAudioNotification(
-        notificationId: Int,
-        mediaItem: MediaItem,
-        mediaSession: MediaSessionCompat,
-        onReady: (Notification) -> Unit
-    ) {
-        // Build your custom notification
-        val notification = buildNotification(mediaItem)
-        onReady(notification)
-    }
-
-
-    override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-        super.onMediaMetadataChanged(mediaMetadata)
-        if (mediaMetadata.artworkUri != null) {
-            // process build map, could be with Glide library
-        }
-    }
-
-    override fun onDurationChanged(duration: Long) {
-        super.onDurationChanged(duration)
-        updateNotification()
+    override fun onIsPlayingChanged(isPlaying: Boolean) {
+        // Update play/pause UI
     }
 
     override fun onPositionChanged(position: Long) {
-        super.onPositionChanged(position)
-        updateNotification()
+        // Update seek bar
     }
 
-    override fun onPlayerStateChanged(state: MedxPlayerState) {
-        super.onPlayerStateChanged(state)
-        updateNotification()
-    }
-
-
-    private fun updateNotification() {
-        if (mediaSession == null) return
-
-        appMedxNotificationRepository.updateMediaNotification(
-            albumArtBitmap = albumArtBitmap,
-            context = applicationContext,
-            notificationId = notificationId,
-            mediaSession = mediaSession!!
-        )
+    override fun onDestroy() {
+        player.release()
+        super.onDestroy()
     }
 }
 ```
 
-#### Listening MetaData Info From Service
-
-To listening Audio State, Position, Duration from Foreground Service, you need to implement MedxPlayerListener & Register Custom Receiver
+## Minimal video example
 
 ```kotlin
-class ForegroundServiceAudioPlayerActivity : AppCompatActivity(), MedxPlayerManager.Listener {
-    lateinit var medxAudioPlayerManager: MedxPlayerManager
-    
+class VideoActivity : AppCompatActivity(), IMedXVideoPlayerListener {
+    private lateinit var player: MedXVideoPlayer
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        // other code
+        super.onCreate(savedInstanceState)
 
-        // register listener inside onCreate of an AppCompatActivity
-        medxAudioPlayerManager = MedxPlayerManager(this)
-        medxAudioPlayerManager.addListener(this)
+        player = MedXVideoPlayer(this)
+        player.initialize(this)
 
-        // other code
+        // Attach player.exoPlayer to PlayerView
+        // playerView.player = player.exoPlayer
+
+        player.setMediaItems(videoItems)
+        player.prepare(playWhenReady = true)
     }
 
-    override fun onPause() {
-        medxAudioPlayerManager.unregisterReceiver(this)
-        super.onPause()
+    override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
+        // Show qualities in dialog/spinner
     }
 
-    override fun onResume() {
-        medxAudioPlayerManager.registerReceiver(this)
-        super.onResume()
+    override fun onQualityChanged(selectedQuality: VideoQuality?) {
+        // selectedQuality == null means Auto
+    }
+
+    override fun onDestroy() {
+        player.release()
+        super.onDestroy()
     }
 }
 ```
 
-#### Create Broadcast Receiver
+## Minimal MediaSession service example
+
+### 1) Create your service
 
 ```kotlin
-class AppMedxAudioPlayerReceiver : BaseMedxAudioPlayerReceiver() {
-    override fun onPauseAudio(context: Context) {
-        MedxPlayerManager.pause(context = context, clazz = AppMedxAudioPlayerService::class.java)
-    }
-
-    override fun onResumeAudio(context: Context, notificationId: Int) {
-        MedxPlayerManager.resume(
-            context = context,
-            notificationId = notificationId,
-            clazz = AppMedxAudioPlayerService::class.java
-        )
-    }
-
-    override fun onSkipToPreviousAudio(context: Context) {
-        MedxPlayerManager.skipToPrevious(
-            context = context,
-            clazz = AppMedxAudioPlayerService::class.java
-        )
-    }
-
-    override fun onSkipToNextAudio(context: Context) {
-        MedxPlayerManager.skipToNext(
-            context = context,
-            clazz = AppMedxAudioPlayerService::class.java
-        )
-    }
-
-    override fun onSeekToPositionAudio(context: Context, position:Long) {
-        MedxPlayerManager.seekToPosition(
-            context = context,
-            position = position,
-            clazz = AppMedxAudioPlayerService::class.java
-        )
-    }
+class AppMediaSessionService : MedXMediaSessionService() {
+    override val sessionId: String = "audio_session"
 }
 ```
 
-#### Register In Android Manifest
+### 2) Register service in your app `AndroidManifest.xml`
 
 ```xml
-<manifest>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    ...
-
-    <application>
-        ...
-        <receiver android:name=".domain.receiver.AppMedxAudioPlayerReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_PAUSE_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_RESUME_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_STOP_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_SKIP_TO_PREVIOUS_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_SKIP_TO_NEXT_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_SEEK_TO_POSITION_AUDIO" />
-            </intent-filter>
-        </receiver>
-        <service android:name=".domain.service.AppMedxAudioPlayerService" 
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback">
-            <intent-filter>
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_PLAY_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_PAUSE_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_RESUME_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_STOP_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_SKIP_TO_PREVIOUS_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_SKIP_TO_NEXT_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_SEEK_TO_POSITION_AUDIO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_AUDIO_DURATION_INFO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_AUDIO_POSITION_INFO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_AUDIO_STATE_INFO" />
-                <action android:name="com.fadlurahmanfdev.medx.ACTION_AUDIO_MEDIA_META_DATA_INFO" />
-            </intent-filter>
-        </service>
-    </application>
-</manifest>
+<service
+    android:name=".domain.service.AppMediaSessionService"
+    android:exported="false"
+    android:foregroundServiceType="mediaPlayback" />
 ```
 
-### Playback Control
+### 3) Create controller-based player in Activity/Fragment
 
 ```kotlin
-// Start media in foreground service
-MedxAudioPlayerManager.play(
-    context,
-    mediaItems,
-    AppMedxAudioPlayerService::class.java
+val sessionToken = SessionToken(
+    applicationContext,
+    ComponentName(applicationContext, AppMediaSessionService::class.java)
 )
-
-// Control playback
-MedxAudioPlayerManager.pause(context, AppMedxAudioPlayerService::class.java)
-MedxAudioPlayerManager.resume(context, NOTIFICATION_ID, AppMedxAudioPlayerService::class.java)
-MedxAudioPlayerManager.skipToNext(context, AppMedxAudioPlayerService::class.java)
-MedxAudioPlayerManager.seekToPosition(context, positionMs, AppMedxAudioPlayerService::class.java)
+val controllerFuture = MediaController.Builder(applicationContext, sessionToken).buildAsync()
+controllerFuture.addListener({
+    val controller = controllerFuture.get()
+    val servicePlayer = MedXMediaSessionServicePlayer(applicationContext, controller)
+    servicePlayer.initialize(object : IMedXMediaSessionListener {})
+    servicePlayer.setMediaItems(mediaItems)
+    servicePlayer.prepare(playWhenReady = true)
+}, MoreExecutors.directExecutor())
 ```
+
+## Where to see full usage
+
+For complete examples (UI, queue, metadata, seekbar, quality selection), check the `app/` module:
+- `SimpleAudioPlayerActivity`
+- `SimpleVideoPlayerActivity`
+- `ForegroundServiceAudioPlayerActivityV2`

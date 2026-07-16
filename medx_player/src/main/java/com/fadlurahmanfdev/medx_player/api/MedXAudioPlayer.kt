@@ -8,7 +8,18 @@ import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
+/**
+ * Audio player implementation for local/resource/network [MediaItem] playback.
+ *
+ * @property context Android context used to initialize player engine.
+ */
 class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
+    /**
+     * Backing ExoPlayer instance.
+     *
+     * You can assign this into a custom integration if needed, but prefer using public APIs
+     * in [IMedXAudioPlayer] for playback control.
+     */
     lateinit var exoPlayer: ExoPlayer
     private val engine = createEngine()
     internal fun createEngine(): MedXPlayerEngine {
@@ -22,6 +33,11 @@ class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
 
     private var listener: IMedXPlayerListener? = null
 
+    /**
+     * Initializes player engine and registers listener callback.
+     *
+     * @param listener listener that receives playback events.
+     */
     override fun initialize(listener: IMedXPlayerListener) {
         this.listener = listener
         engine.initialize(

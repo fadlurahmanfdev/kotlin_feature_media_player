@@ -8,6 +8,14 @@ import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
+/**
+ * Player implementation that delegates playback to an existing [MediaController].
+ *
+ * This is usually used when your playback is hosted in a foreground service via MediaSession.
+ *
+ * @property context Android context used by internal engine.
+ * @property mediaController connected media controller from your service session.
+ */
 class MedXMediaSessionServicePlayer(
     private val context: Context,
     private val mediaController: MediaController,
@@ -21,6 +29,11 @@ class MedXMediaSessionServicePlayer(
 
     private var listener: IMedXMediaSessionListener? = null
 
+    /**
+     * Initializes player engine and registers listener callback.
+     *
+     * @param listener listener that receives playback events from media session controller.
+     */
     override fun initialize(listener: IMedXMediaSessionListener) {
         this.listener = listener
         engine.initialize(

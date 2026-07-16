@@ -1,45 +1,60 @@
 package com.fadlurahmanfdev.medx_player.api
 
 import androidx.media3.common.MediaItem
-import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
+import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 
+/**
+ * Base callback contract for player state and queue updates.
+ *
+ * All functions have default empty implementation, so you can override only what you need.
+ */
 interface IMedXPlayerListener {
     /**
-     * this function triggered when state of audio player changed.
+     * Called when playback state changes.
      *
-     * @param state the state of the playback (e.g., [MedxPlayerState.IDLE], [MedxPlayerState.BUFFERING], etc)
-     * */
+     * @param state current playback state.
+     */
     fun onPlayerStateChanged(state: MedxPlayerState) {}
+
+    /**
+     * Called when playback action is triggered by implementation.
+     *
+     * @param action playback action.
+     */
     fun onPlaybackActionChanged(action: MedxPlaybackAction) {}
+
     /**
-     * Triggered when the duration of a media item is available or changed.
+     * Called when duration of current media item is available or updated.
      *
-     * @param duration the duration of a media item
-     * */
+     * @param duration duration in milliseconds.
+     */
     fun onDurationChanged(duration: Long) {}
+
     /**
-     * Triggered when the position of a media item is available or changed.
+     * Called when playback position changes.
      *
-     * @param position the position of media item
-     * */
+     * @param position position in milliseconds.
+     */
     fun onPositionChanged(position: Long) {}
+
     /**
-     * Triggered when active item in queue changed.
+     * Called when current queue item changes.
      *
-     * @param mediaItem the current active media item
-     * @param mediaItemIndex index of current media item in queue
-     * */
+     * @param mediaItem active media item, null when not available.
+     * @param mediaItemIndex index of active item in queue, can be -1 if unavailable.
+     */
     fun onCurrentMediaItemChanged(
         mediaItem: MediaItem?,
         mediaItemIndex: Int,
     ) {}
+
     /**
-     * Triggered when queue content or index changed.
+     * Called when queue content or current queue index changes.
      *
-     * @param mediaItems current queue snapshot
-     * @param currentMediaItemIndex index of current active media item
-     * */
+     * @param mediaItems queue snapshot.
+     * @param currentMediaItemIndex current index in queue.
+     */
     fun onQueueChanged(
         mediaItems: List<MediaItem>,
         currentMediaItemIndex: Int,
@@ -47,9 +62,9 @@ interface IMedXPlayerListener {
     }
 
     /**
-     * Triggered when the is playing changed.
+     * Called when playing state changes.
      *
-     * @param isPlaying whether the media is playing.
-     * */
+     * @param isPlaying true when actively playing.
+     */
     fun onIsPlayingChanged(isPlaying: Boolean) {}
 }
