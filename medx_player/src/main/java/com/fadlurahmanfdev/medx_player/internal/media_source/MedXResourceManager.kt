@@ -20,12 +20,16 @@ import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.fadlurahmanfdev.medx_player.internal.cache.MedxCacheUtilities
+import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 
 class MedXResourceManager {
     private val mediaSourceFactories = mutableMapOf<Int, MedXMediaSourceFactory>()
 
     @UnstableApi
-    fun initialize() = registerDefaultMediaSourceFactories()
+    fun initialize() {
+        MedxPlayerLogger.info(this::class.java.simpleName, "initialize media source factories")
+        registerDefaultMediaSourceFactories()
+    }
 
     @UnstableApi
     private fun registerDefaultMediaSourceFactories() {
@@ -44,10 +48,18 @@ class MedXResourceManager {
     }
 
     fun registerMediaSourceFactory(contentType: Int, factory: MedXMediaSourceFactory) {
+        MedxPlayerLogger.debug(
+            this::class.java.simpleName,
+            "registerMediaSourceFactory contentType=$contentType"
+        )
         mediaSourceFactories[contentType] = factory
     }
 
     fun unregisterMediaSourceFactory(contentType: Int) {
+        MedxPlayerLogger.debug(
+            this::class.java.simpleName,
+            "unregisterMediaSourceFactory contentType=$contentType"
+        )
         mediaSourceFactories.remove(contentType)
     }
 
@@ -71,12 +83,20 @@ class MedXResourceManager {
         mediaItem: MediaItem
     ): MediaSource {
         val type = inferContentType(mediaItem)
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "convertMediaItemToMediaSource contentType=$type uri=${mediaItem.localConfiguration?.uri}"
+        )
         val httpFactory = httpDatasourceFactory()
         val cacheFactory = cacheDatasourceFactory(context, httpFactory)
         val factory = mediaSourceFactories[type]
         if (factory != null) {
             return factory.create(mediaItem, cacheFactory)
         }
+        MedxPlayerLogger.debug(
+            this::class.java.simpleName,
+            "fallback to ProgressiveMediaSource for contentType=$type"
+        )
 
         val dataSourceFactory = defaultDatasourceFactory(context)
         return ProgressiveMediaSource.Factory(dataSourceFactory)

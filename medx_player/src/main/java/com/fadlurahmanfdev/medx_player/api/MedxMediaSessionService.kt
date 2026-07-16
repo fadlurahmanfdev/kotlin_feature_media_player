@@ -2,6 +2,7 @@ package com.fadlurahmanfdev.medx_player.api
 
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 
 /**
  * Base service for foreground playback using MediaSession.
@@ -22,6 +23,7 @@ abstract class MedxMediaSessionService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        MedxPlayerLogger.info(this::class.java.simpleName, "onCreate sessionId=$sessionId")
         medxPlayer = MedXAudioPlayer(applicationContext)
         medxPlayer.initialize(object : IMedXPlayerListener {})
 
@@ -31,6 +33,7 @@ abstract class MedxMediaSessionService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        MedxPlayerLogger.info(this::class.java.simpleName, "onDestroy")
         super.onDestroy()
         mediaSession.release()
         medxPlayer.release()

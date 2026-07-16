@@ -6,6 +6,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import com.fadlurahmanfdev.medx_player.internal.constant.MedxErrorConstant
 import com.fadlurahmanfdev.medx_player.internal.mapper.MedXPlayerStateMapper
+import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 
 internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory) {
     companion object {
@@ -31,11 +32,19 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
     }
 
     fun initialize(context: Context, enginePlayerListener: EnginePlayerListener) {
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "initialize engine"
+        )
         exoPlayer = exoPlayerFactory.create(context)
         this.enginePlayerListener = enginePlayerListener
         requirePlayer().addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 super.onIsPlayingChanged(isPlaying)
+                MedxPlayerLogger.debug(
+                    this@MedXPlayerEngine::class.java.simpleName,
+                    "onIsPlayingChanged: $isPlaying"
+                )
                 enginePlayerListener.onIsPlayingChanged(isPlaying)
             }
 
@@ -43,6 +52,10 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
                 super.onPlaybackStateChanged(playbackState)
 
                 if (playbackState == Player.STATE_READY) {
+                    MedxPlayerLogger.debug(
+                        this@MedXPlayerEngine::class.java.simpleName,
+                        "onPlaybackStateChanged: READY duration=${requirePlayer().duration}"
+                    )
                     enginePlayerListener.onDurationChanged(requirePlayer().duration)
                 }
 
@@ -61,6 +74,10 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 super.onMediaItemTransition(mediaItem, reason)
                 val currentMediaItemIndex = requirePlayer().currentMediaItemIndex
+                MedxPlayerLogger.info(
+                    this@MedXPlayerEngine::class.java.simpleName,
+                    "onMediaItemTransition index=$currentMediaItemIndex reason=$reason"
+                )
                 enginePlayerListener.onCurrentMediaItemChanged(
                     mediaItem = mediaItem,
                     mediaItemIndex = currentMediaItemIndex,
@@ -89,6 +106,10 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
         get() = requirePlayer().isPlaying
 
     fun prepare(playWhenReady: Boolean) {
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "prepare playWhenReady=$playWhenReady"
+        )
         requirePlayer().playWhenReady = playWhenReady
         requirePlayer().prepare()
 
@@ -99,14 +120,28 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
         }
     }
 
-    fun setMediaItems(mediaItems: List<MediaItem>) = requirePlayer().setMediaItems(mediaItems)
-    fun addMediaItems(mediaItems: List<MediaItem>) = requirePlayer().addMediaItems(mediaItems)
+    fun setMediaItems(mediaItems: List<MediaItem>) {
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "setMediaItems size=${mediaItems.size}"
+        )
+        requirePlayer().setMediaItems(mediaItems)
+    }
+    fun addMediaItems(mediaItems: List<MediaItem>) {
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "addMediaItems size=${mediaItems.size}"
+        )
+        requirePlayer().addMediaItems(mediaItems)
+    }
     fun play() {
+        MedxPlayerLogger.info(this::class.java.simpleName, "play")
         requirePlayer().play()
         startListenPosition()
     }
 
     fun pause() {
+        MedxPlayerLogger.info(this::class.java.simpleName, "pause")
         requirePlayer().pause()
         stopListenPosition()
     }
@@ -120,6 +155,7 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
     fun hasNextMediaItem(): Boolean = requirePlayer().hasNextMediaItem()
     fun hasPreviousMediaItem(): Boolean = requirePlayer().hasPreviousMediaItem()
     fun stop() {
+        MedxPlayerLogger.info(this::class.java.simpleName, "stop")
         requirePlayer().stop()
         stopListenPosition()
         seekTo(0, 0)
@@ -127,6 +163,7 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
     }
 
     fun release() {
+        MedxPlayerLogger.info(this::class.java.simpleName, "release")
         stop()
         requirePlayer().release()
     }

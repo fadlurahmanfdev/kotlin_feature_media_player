@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
@@ -39,6 +40,7 @@ class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
      * @param listener listener that receives playback events.
      */
     override fun initialize(listener: IMedXPlayerListener) {
+        MedxPlayerLogger.info(this::class.java.simpleName, "initialize")
         this.listener = listener
         engine.initialize(
             context,

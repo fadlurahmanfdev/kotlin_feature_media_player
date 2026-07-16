@@ -5,6 +5,7 @@ import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
+import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 
 internal class MedXVideoQualityManager {
     private var availableVideoQualities: List<VideoQuality> = emptyList()
@@ -38,10 +39,19 @@ internal class MedXVideoQualityManager {
         return VideoQualitySelection(
             availableQualities = availableVideoQualities,
             selectedQuality = selectedVideoQuality
-        )
+        ).also {
+            MedxPlayerLogger.debug(
+                this::class.java.simpleName,
+                "onTracksChanged available=${it.availableQualities.size} selected=${it.selectedQuality?.toDisplayLabel() ?: "auto"}"
+            )
+        }
     }
 
     fun select(exoPlayer: ExoPlayer, quality: VideoQuality): VideoQuality {
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "select quality=${quality.toDisplayLabel()}"
+        )
         val override = TrackSelectionOverride(quality.trackGroup, listOf(quality.index))
         exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
             .buildUpon()
@@ -52,6 +62,7 @@ internal class MedXVideoQualityManager {
     }
 
     fun clearSelection(exoPlayer: ExoPlayer) {
+        MedxPlayerLogger.info(this::class.java.simpleName, "clear quality override")
         exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
             .buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_VIDEO)

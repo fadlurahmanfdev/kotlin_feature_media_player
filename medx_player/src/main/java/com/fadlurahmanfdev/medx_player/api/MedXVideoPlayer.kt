@@ -9,6 +9,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.internal.player.MedXVideoQualityManager
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
+import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 import com.fadlurahmanfdev.medx_player.internal.media_source.MedXResourceManager
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
@@ -48,6 +49,7 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
      * @param listener listener that receives playback and quality events.
      */
     override fun initialize(listener: IMedXVideoPlayerListener) {
+        MedxPlayerLogger.info(this::class.java.simpleName, "initialize")
         this.listener = listener
         medxResourceManager.initialize()
         engine.initialize(
@@ -84,11 +86,21 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
 
     @UnstableApi
     override fun setMediaSources(mediaSources: List<MediaSource>) =
-        exoPlayer.setMediaSources(mediaSources)
+        exoPlayer.setMediaSources(mediaSources).also {
+            MedxPlayerLogger.info(
+                this::class.java.simpleName,
+                "setMediaSources size=${mediaSources.size}"
+            )
+        }
 
     @UnstableApi
     override fun addMediaSources(mediaSources: List<MediaSource>) =
-        exoPlayer.addMediaSources(mediaSources)
+        exoPlayer.addMediaSources(mediaSources).also {
+            MedxPlayerLogger.info(
+                this::class.java.simpleName,
+                "addMediaSources size=${mediaSources.size}"
+            )
+        }
 
     @UnstableApi
     override fun setMediaItems(mediaItems: List<MediaItem>) =
@@ -116,11 +128,16 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
 
     override fun getSelectedVideoQuality(): VideoQuality? = qualityManager.getSelectedQuality()
     override fun selectVideoQuality(quality: VideoQuality) {
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "selectVideoQuality label=${quality.toDisplayLabel()}"
+        )
         val selectedQuality = qualityManager.select(exoPlayer, quality)
         listener?.onQualityChanged(selectedQuality)
     }
 
     override fun clearVideoQualityOverride() {
+        MedxPlayerLogger.info(this::class.java.simpleName, "clearVideoQualityOverride")
         qualityManager.clearSelection(exoPlayer)
         listener?.onQualityChanged(null)
     }

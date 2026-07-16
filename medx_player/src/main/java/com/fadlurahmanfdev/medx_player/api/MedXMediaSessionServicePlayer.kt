@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
@@ -35,6 +36,10 @@ class MedXMediaSessionServicePlayer(
      * @param listener listener that receives playback events from media session controller.
      */
     override fun initialize(listener: IMedXMediaSessionListener) {
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "initialize isConnected=${mediaController.isConnected}"
+        )
         this.listener = listener
         engine.initialize(
             context,
