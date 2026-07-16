@@ -3,6 +3,7 @@ package com.fadlurahmanfdev.example.presentation
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -20,12 +21,13 @@ class ListExampleAdapter : RecyclerView.Adapter<ListExampleAdapter.ViewHolder>()
     fun setList(items: List<FeatureModel>) {
         this.items.clear()
         this.items.addAll(items)
-        notifyItemRangeInserted(0, items.size)
+        notifyDataSetChanged()
     }
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tvFeatureTitle)
         val desc: TextView = view.findViewById(R.id.tvFeatureDesc)
+        val icon: ImageView = view.findViewById(R.id.ivFeatureIcon)
         val main: LinearLayout = view.findViewById(R.id.llMain)
 
         init {
@@ -46,9 +48,11 @@ class ListExampleAdapter : RecyclerView.Adapter<ListExampleAdapter.ViewHolder>()
 
     override fun getItemCount(): Int = items.size
 
+    override fun getItemId(position: Int): Long = items[position].enum.hashCode().toLong()
+
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
-
+        holder.icon.setImageResource(item.featureIcon)
         holder.title.text = item.title
         holder.desc.text = item.desc ?: "-"
     }

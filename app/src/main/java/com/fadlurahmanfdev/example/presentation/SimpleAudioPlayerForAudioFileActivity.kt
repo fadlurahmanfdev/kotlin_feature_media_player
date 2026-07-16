@@ -1,6 +1,5 @@
 package com.fadlurahmanfdev.example.presentation
 
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.ImageView
@@ -16,21 +15,22 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import com.fadlurahmanfdev.example.R
-import com.fadlurahmanfdev.medx_player.MedxPlayer
-import com.fadlurahmanfdev.medx_player.base.IMedxPlayerListener
-import com.fadlurahmanfdev.medx_player.data.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.api.MedXAudioPlayer
+import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
+import com.fadlurahmanfdev.medx_player.api.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.domain.contract.IMedXPlayerListener
 
-class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerListener {
-    lateinit var medxAudioPlayer: MedxPlayer
+class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedXPlayerListener {
+    lateinit var medxAudioPlayer: MedXAudioPlayer
 
     lateinit var seekBar: SeekBar
 
-    lateinit var tvTitle: TextView
-    lateinit var tvArtist: TextView
-
     lateinit var ivPrevious: ImageView
     lateinit var ivPlay: ImageView
+    lateinit var ivStop: ImageView
     lateinit var ivNext: ImageView
+    lateinit var tvProgress: TextView
+    lateinit var tvDuration: TextView
 
     private lateinit var mediaItems: ArrayList<MediaItem>
 
@@ -50,16 +50,11 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
             mediaItems.add(mediaItem)
         }
 
-        medxAudioPlayer.playMedia(mediaItems)
-    }
-
-    val filePermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            Log.d(this::class.java.simpleName, "App-MedX-LOG %%% - file permission is granted: $isGranted")
-            if (isGranted) {
-                audioFilePickerLauncher.launch("audio/mpeg")
-            }
+        if (mediaItems.isNotEmpty()) {
+            medxAudioPlayer.setMediaItems(mediaItems)
+            medxAudioPlayer.prepare(playWhenReady = true)
         }
+    }
 
     @UnstableApi
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,45 +62,56 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         enableEdgeToEdge()
         setContentView(R.layout.activity_audio_player)
         seekBar = findViewById(R.id.seekbar)
-        tvTitle = findViewById(R.id.tv_title)
-        tvArtist = findViewById(R.id.tv_artist)
         ivPrevious = findViewById(R.id.iv_previous)
         ivPlay = findViewById(R.id.iv_play)
+        ivStop = findViewById(R.id.iv_stop)
         ivNext = findViewById(R.id.iv_next)
+        tvProgress = findViewById(R.id.tv_progress)
+        tvDuration = findViewById(R.id.tv_duration)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        medxAudioPlayer = MedxPlayer(this)
-        medxAudioPlayer.initialize()
+        medxAudioPlayer = MedXAudioPlayer(this)
+        medxAudioPlayer.initialize(this)
 
-        tvTitle.text = "-"
-        tvArtist.text = "-"
+        mediaItems = arrayListOf()
 
         ivPlay.setOnClickListener {
             when (audioState) {
-                MedxPlayerState.PLAYING -> {
-                    medxAudioPlayer.pause()
-                }
+//                MedxPlayerState.PLAYING -> {
+//                    medxAudioPlayer.pause()
+//                }
 
-                MedxPlayerState.PAUSED -> {
-                    medxAudioPlayer.resume()
-                }
+//                MedxPlayerState.PAUSED -> {
+//                    medxAudioPlayer.resume()
+//                }
 
                 else -> {
-
+                    if (mediaItems.isEmpty()) {
+                        audioFilePickerLauncher.launch("audio/*")
+                    } else {
+                        medxAudioPlayer.setMediaItems(mediaItems)
+                        medxAudioPlayer.prepare(playWhenReady = true)
+                    }
                 }
             }
         }
 
         ivPrevious.setOnClickListener {
-            medxAudioPlayer.skipToPreviousMediaItem()
+            medxAudioPlayer.seekToPreviousMediaItem()
         }
 
         ivNext.setOnClickListener {
-            medxAudioPlayer.skipToNextMediaItem()
+            medxAudioPlayer.seekToNextMediaItem()
+        }
+
+        ivStop.setOnClickListener {
+            medxAudioPlayer.stop()
+            seekBar.progress = 0
+            tvProgress.text = MedxPlayerUtilities.formatDuration(0L)
         }
 
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -115,7 +121,7 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
                         this@SimpleAudioPlayerForAudioFileActivity::class.java.simpleName,
                         "on progress changed: $progress"
                     )
-                    medxAudioPlayer.seekToPosition(progress.toLong())
+                    medxAudioPlayer.seekTo(progress.toLong())
                 }
             }
 
@@ -128,12 +134,6 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
             }
 
         })
-
-        medxAudioPlayer.addListener(this)
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            filePermissionLauncher.launch(android.Manifest.permission.READ_MEDIA_AUDIO)
-        }
     }
 
     override fun onDestroy() {
@@ -142,46 +142,35 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedxPlayerLi
         medxAudioPlayer.release()
     }
 
-    override fun onPlayerStateChanged(state: MedxPlayerState) {
-        super.onPlayerStateChanged(state)
-        audioState = state
-        when (state) {
-            MedxPlayerState.BUFFERING, MedxPlayerState.PLAYING -> {
-                ivPlay.setImageDrawable(
-                    ContextCompat.getDrawable(
-                        this,
-                        R.drawable.baseline_pause_24
-                    )
-                )
-            }
-
-            else -> {
-                ivPlay.setImageDrawable(
-                    ContextCompat.getDrawable(
-                        this,
-                        R.drawable.baseline_play_arrow_24
-                    )
-                )
-            }
-        }
-
-        Log.d(this::class.java.simpleName, "Medx-LOG %%% - receive info state: $state")
+    override fun onPositionChanged(position: Long) {
+        super.onPositionChanged(position)
+        seekBar.progress = position.toInt()
+        tvProgress.text = MedxPlayerUtilities.formatDuration(position)
     }
 
-    override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-        super.onMediaMetadataChanged(mediaMetadata)
-        tvTitle.text = mediaMetadata.title
-        tvArtist.text = mediaMetadata.artist
+    override fun onIsPlayingChanged(isPlaying: Boolean) {
+        super.onIsPlayingChanged(isPlaying)
+        if(isPlaying){
+            ivPlay.setImageDrawable(
+                ContextCompat.getDrawable(
+                    this,
+                    R.drawable.baseline_pause_24
+                )
+            )
+        }else{
+            ivPlay.setImageDrawable(
+                ContextCompat.getDrawable(
+                    this,
+                    R.drawable.baseline_play_arrow_24
+                )
+            )
+        }
     }
 
     override fun onDurationChanged(duration: Long) {
         super.onDurationChanged(duration)
         seekBar.max = duration.toInt()
-    }
-
-    override fun onPositionChanged(position: Long) {
-        super.onPositionChanged(position)
-        seekBar.progress = position.toInt()
+        tvDuration.text = MedxPlayerUtilities.formatDuration(duration)
     }
 
     override fun onPause() {

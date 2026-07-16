@@ -3,16 +3,19 @@
     android:id="@+id/llMain"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/bg_feature_item"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="10dp"
-    android:layout_marginTop="10dp"
-    android:paddingVertical="2dp">
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="14dp">
 
     <ImageView
+        android:id="@+id/ivFeatureIcon"
         android:layout_width="20dp"
         android:layout_height="20dp"
-        android:layout_marginEnd="10dp"
+        android:layout_marginEnd="12dp"
+        android:tint="#16181D"
         android:src="@drawable/baseline_developer_mode_24" />
 
     <LinearLayout
@@ -26,8 +29,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Feature Title"
-            android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textColor="#16181D"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -36,8 +39,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="Feature Description"
-            android:textColor="@color/black"
-            android:textSize="16sp" />
+            android:textColor="#656A73"
+            android:textSize="13sp" />
 
     </LinearLayout>
 

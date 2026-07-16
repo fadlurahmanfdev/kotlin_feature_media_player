@@ -26,6 +26,9 @@
             android:name=".presentation.SimpleVideoPlayerActivity"
             android:exported="false" />
         <activity
+            android:name=".presentation.ForegroundServiceAudioPlayerActivityV2"
+            android:exported="false" />
+        <activity
             android:name=".presentation.ForegroundServiceAudioPlayerActivity"
             android:exported="false" />
         <activity
@@ -35,7 +38,7 @@
             android:name=".presentation.SimpleAudioPlayerActivity"
             android:exported="false" />
         <activity
-            android:name=".presentation.MainActivity"
+            android:name=".presentation.SelectionFeatureActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -73,6 +76,17 @@
                 <action android:name="com.fadlurahmanfdev.medx.ACTION_AUDIO_STATE_INFO" />
                 <action android:name="com.fadlurahmanfdev.medx.ACTION_AUDIO_MEDIA_META_DATA_INFO" />
             </intent-filter>
+        </service>
+
+        <service
+            android:name=".domain.service.AppMediaSessionService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+
         </service>
     </application>
 

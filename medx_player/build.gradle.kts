@@ -1,8 +1,8 @@
 import com.vanniktech.maven.publish.SonatypeHost
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.kotlin.android)
     id("kotlin-parcelize")
     id("maven-publish")
 
@@ -11,10 +11,10 @@ plugins {
 
 android {
     namespace = "com.fadlurahmanfdev.medx_player"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
-        minSdk = 21
+        minSdk = 23
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -33,8 +33,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
@@ -42,20 +45,23 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
+    testImplementation(libs.junit)
 
-    val media3_version = "1.8.0"
-    api("androidx.media3:media3-exoplayer:$media3_version")
-    api("androidx.media3:media3-ui:$media3_version")
-    api("androidx.media3:media3-common:$media3_version")
-    api("androidx.media3:media3-exoplayer-hls:$media3_version")
-    api("androidx.media3:media3-session:$media3_version")
+    api(libs.androidx.media3.exoplayer)
+    api(libs.androidx.media3.ui)
+    api(libs.androidx.media3.common)
+    api(libs.androidx.media3.exoplayer.hls)
+    api(libs.androidx.media3.exoplayer.dash)
+    api(libs.androidx.media3.exoplayer.smoothstreaming)
+    api(libs.androidx.media3.exoplayer.rtsp)
+    api(libs.androidx.media3.session)
 }
 
 mavenPublishing {
     publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)
     signAllPublications()
 
-    coordinates("com.fadlurahmanfdev", "medx_player", "1.0.0")
+    coordinates("com.fadlurahmanfdev", "medx_player", "2.0.0")
 
     pom {
         name.set("Medx Player")
