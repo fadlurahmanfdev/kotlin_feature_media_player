@@ -61,7 +61,7 @@ mavenPublishing {
     publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)
     signAllPublications()
 
-    coordinates("com.fadlurahmanfdev", "medx_player", "1.0.0")
+    coordinates("com.fadlurahmanfdev", "medx_player", "2.0.0")
 
     pom {
         name.set("Medx Player")
