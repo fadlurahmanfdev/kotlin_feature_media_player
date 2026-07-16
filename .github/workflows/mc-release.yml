@@ -1,4 +1,4 @@
-name: Create Release & Publish To Maven Central
+name: CI/CD Maven Central Release
 
 on:
   push:
@@ -6,41 +6,26 @@ on:
       - 'v*'
 
 jobs:
-  build:
+  deploy_and_release:
+    name: Deploy Maven Central and create GitHub release
     runs-on: ubuntu-latest
     environment: MavenCentral
     steps:
-      - name: Checkout V3
-        uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Gradle cache
+
+      - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v3
-      - name: Setup Version
-        id: setup
-        run: |
-          echo "TAG VERSION: ${{ github.ref_name }}"
-          echo "RELEASE NAME: ${GITHUB_REF#refs/tags/v}"
-          echo "::set-output name=release_name::${GITHUB_REF#refs/tags/v}"
-      - name: Create Release From TAG
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
-        with:
-          tag_name: ${{ github.ref_name }}
-          release_name: ${{ steps.setup.outputs.release_name }}
-          draft: false
-          prerelease: false
-      - name: Setup Maven Central and GPG Key
+
+      - name: Setup Maven Central and GPG
         run: |
           echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --dearmor > secret_key.gpg
-          ls
-          echo "---------------------------||---------------------------"
-          echo "---------------------------||---------------------------"
-          echo "---------------------------||---------------------------"
           echo "" >> gradle.properties
           echo "mavenCentralUsername=${{ vars.MAVEN_CENTRAL_TOKEN_USERNAME }}" >> gradle.properties
           echo "" >> gradle.properties
@@ -51,12 +36,16 @@ jobs:
           echo "signing.password=${{ secrets.GPG_KEY_PASSWORD }}" >> gradle.properties
           echo "" >> gradle.properties >> gradle.properties
           echo "signing.secretKeyRingFile=../secret_key.gpg" >> gradle.properties
-          echo "---------------------------||---------------------------"
-          echo "---------------------------||---------------------------"
-          echo "---------------------------||---------------------------"
-          cat gradle.properties
-      - name: Publish To Maven Central
+      - name: Publish to Maven Central
         run: |
           ./gradlew clean
           ./gradlew :medx_player:publishMavenPublicationToMavenCentralRepository
-          
+      - name: Create GitHub release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.TOKEN }}
+        with:
+          tag_name: ${{ github.ref_name }}
+          release_name: ${{ steps.setup.outputs.release_name }}
+          draft: false
+          prerelease: false
