@@ -1,4 +1,4 @@
-package com.fadlurahmanfdev.medx_player.internal.utils
+package com.fadlurahmanfdev.medx_player.api
 
 import java.util.concurrent.TimeUnit
 

@@ -19,9 +19,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
-import com.fadlurahmanfdev.medx_player.api.IMedXPlayerListener
 import com.fadlurahmanfdev.medx_player.api.MedXAudioPlayer
-import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.api.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.domain.contract.IMedXPlayerListener
 
 class SimpleAudioPlayerActivity : AppCompatActivity(), IMedXPlayerListener {
     lateinit var medxAudioPlayer: MedXAudioPlayer

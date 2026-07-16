@@ -22,9 +22,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.domain.service.AppMediaSessionService
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
-import com.fadlurahmanfdev.medx_player.api.IMedXMediaSessionListener
 import com.fadlurahmanfdev.medx_player.api.MedXMediaSessionServicePlayer
-import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.domain.contract.IMedXMediaSessionListener
+import com.fadlurahmanfdev.medx_player.api.MedxPlayerUtilities
 import com.google.common.util.concurrent.MoreExecutors
 
 class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {

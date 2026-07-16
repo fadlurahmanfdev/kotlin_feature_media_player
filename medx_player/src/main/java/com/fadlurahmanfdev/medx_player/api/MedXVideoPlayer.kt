@@ -3,17 +3,17 @@ package com.fadlurahmanfdev.medx_player.api
 import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
-import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
-import com.fadlurahmanfdev.medx_player.internal.player.MedXVideoQualityManager
+import com.fadlurahmanfdev.medx_player.domain.contract.IMedXVideoPlayer
+import com.fadlurahmanfdev.medx_player.domain.contract.IMedXVideoPlayerListener
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 import com.fadlurahmanfdev.medx_player.internal.media_source.MedXResourceManager
-import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
+import com.fadlurahmanfdev.medx_player.internal.player.MedXVideoQualityManager
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
 /**

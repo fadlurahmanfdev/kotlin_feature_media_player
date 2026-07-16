@@ -22,7 +22,7 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.fadlurahmanfdev.medx_player.internal.cache.MedxCacheUtilities
 import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 
-class MedXResourceManager {
+internal class MedXResourceManager {
     private val mediaSourceFactories = mutableMapOf<Int, MedXMediaSourceFactory>()
 
     @UnstableApi
@@ -33,18 +33,43 @@ class MedXResourceManager {
 
     @UnstableApi
     private fun registerDefaultMediaSourceFactories() {
-        registerMediaSourceFactory(C.CONTENT_TYPE_HLS) { mediaItem, cacheFactory ->
-            HlsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-        }
-        registerMediaSourceFactory(C.CONTENT_TYPE_DASH) { mediaItem, cacheFactory ->
-            DashMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-        }
-        registerMediaSourceFactory(C.CONTENT_TYPE_SS) { mediaItem, cacheFactory ->
-            SsMediaSource.Factory(cacheFactory).createMediaSource(mediaItem)
-        }
-        registerMediaSourceFactory(C.CONTENT_TYPE_RTSP) { mediaItem, _ ->
-            RtspMediaSource.Factory().createMediaSource(mediaItem)
-        }
+        registerMediaSourceFactory(C.CONTENT_TYPE_HLS, object : MedXMediaSourceFactory {
+            override fun create(
+                mediaItem: MediaItem,
+                cacheDataSourceFactory: CacheDataSource.Factory
+            ): MediaSource {
+                return HlsMediaSource.Factory(cacheDataSourceFactory).createMediaSource(mediaItem)
+            }
+        })
+
+
+        registerMediaSourceFactory(C.CONTENT_TYPE_DASH, object : MedXMediaSourceFactory {
+            override fun create(
+                mediaItem: MediaItem,
+                cacheDataSourceFactory: CacheDataSource.Factory
+            ): MediaSource {
+                return DashMediaSource.Factory(cacheDataSourceFactory).createMediaSource(mediaItem)
+            }
+        })
+
+        registerMediaSourceFactory(C.CONTENT_TYPE_SS, object : MedXMediaSourceFactory {
+            override fun create(
+                mediaItem: MediaItem,
+                cacheDataSourceFactory: CacheDataSource.Factory
+            ): MediaSource {
+                return SsMediaSource.Factory(cacheDataSourceFactory).createMediaSource(mediaItem)
+            }
+        })
+
+
+        registerMediaSourceFactory(C.CONTENT_TYPE_RTSP, object : MedXMediaSourceFactory {
+            override fun create(
+                mediaItem: MediaItem,
+                cacheDataSourceFactory: CacheDataSource.Factory
+            ): MediaSource {
+                return RtspMediaSource.Factory().createMediaSource(mediaItem)
+            }
+        })
     }
 
     fun registerMediaSourceFactory(contentType: Int, factory: MedXMediaSourceFactory) {
@@ -78,6 +103,7 @@ class MedXResourceManager {
         return Util.inferContentType(localConfiguration.uri)
     }
 
+    @UnstableApi
     fun convertMediaItemToMediaSource(
         context: Context,
         mediaItem: MediaItem

@@ -16,10 +16,10 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import com.fadlurahmanfdev.example.R
-import com.fadlurahmanfdev.medx_player.api.IMedXVideoPlayerListener
 import com.fadlurahmanfdev.medx_player.api.MedXVideoPlayer
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
-import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.api.MedxPlayerUtilities
+import com.fadlurahmanfdev.medx_player.domain.contract.IMedXVideoPlayerListener
 
 class SimpleVideoPlayerActivity : AppCompatActivity() {
     private lateinit var medxVideoPlayer: MedXVideoPlayer

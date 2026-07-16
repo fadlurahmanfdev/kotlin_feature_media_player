@@ -2,6 +2,7 @@ package com.fadlurahmanfdev.medx_player.api
 
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.fadlurahmanfdev.medx_player.domain.contract.IMedXPlayerListener
 import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 
 /**
@@ -10,7 +11,7 @@ import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
  * Extend this service in your app module, provide [sessionId], then register the subclass
  * in your app manifest.
  */
-abstract class MedxMediaSessionService : MediaSessionService() {
+abstract class MedXMediaSessionService : MediaSessionService() {
     /** Internal audio player used by this service session. */
     lateinit var medxPlayer: MedXAudioPlayer
     /** MediaSession exposed to external controllers. */
@@ -43,8 +44,3 @@ abstract class MedxMediaSessionService : MediaSessionService() {
         return mediaSession
     }
 }
-
-/**
- * Alias for [MedxMediaSessionService] with MedX naming style.
- */
-typealias MedXMediaSessionService = MedxMediaSessionService

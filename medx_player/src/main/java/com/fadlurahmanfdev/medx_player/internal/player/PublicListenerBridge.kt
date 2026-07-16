@@ -2,7 +2,7 @@ package com.fadlurahmanfdev.medx_player.internal.player
 
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Tracks
-import com.fadlurahmanfdev.medx_player.api.IMedXPlayerListener
+import com.fadlurahmanfdev.medx_player.domain.contract.IMedXPlayerListener
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 
 internal class PublicListenerBridge(
