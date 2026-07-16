@@ -16,7 +16,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import com.fadlurahmanfdev.example.R
-import com.fadlurahmanfdev.medx_player.api.IMedxVideoPlayerListener
+import com.fadlurahmanfdev.medx_player.api.IMedXVideoPlayerListener
 import com.fadlurahmanfdev.medx_player.api.MedXVideoPlayer
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
@@ -59,7 +59,7 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
         ivQuality = findViewById(R.id.ivQuality)
 
         medxVideoPlayer = MedXVideoPlayer(this)
-        medxVideoPlayer.initialize(object : IMedxVideoPlayerListener {
+        medxVideoPlayer.initialize(object : IMedXVideoPlayerListener {
 
             override fun onPositionChanged(position: Long) {
                 super.onPositionChanged(position)

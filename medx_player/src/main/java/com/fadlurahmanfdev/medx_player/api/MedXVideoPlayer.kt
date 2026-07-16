@@ -23,9 +23,9 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
         })
     }
 
-    private var listener: IMedxVideoPlayerListener? = null
+    private var listener: IMedXVideoPlayerListener? = null
 
-    override fun initialize(listener: IMedxVideoPlayerListener) {
+    override fun initialize(listener: IMedXVideoPlayerListener) {
         this.listener = listener
         engine.initialize(context, enginePlayerListener = object : EnginePlayerListener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
