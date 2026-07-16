@@ -10,13 +10,13 @@ import com.fadlurahmanfdev.medx_player.internal.player.MedxVideoQualityManager
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
 import com.fadlurahmanfdev.medx_player.internal.player.ExoPlayerFactory
-import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngineV2
+import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 
 class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     private val engine = createEngine()
     private val qualityManager = MedxVideoQualityManager()
-    internal fun createEngine(): MedXPlayerEngineV2 {
-        return MedXPlayerEngineV2(object : ExoPlayerFactory {
+    internal fun createEngine(): MedXPlayerEngine {
+        return MedXPlayerEngine(object : ExoPlayerFactory {
             override fun create(context: Context): ExoPlayer {
                 return ExoPlayer.Builder(context).build()
             }

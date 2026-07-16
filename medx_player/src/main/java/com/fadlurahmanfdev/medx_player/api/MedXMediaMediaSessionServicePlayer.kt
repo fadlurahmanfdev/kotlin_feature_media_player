@@ -30,7 +30,7 @@ class MedXMediaMediaSessionServicePlayer(
     override val isConnected: Boolean
         get() = requireController().isConnected
 
-    private var listener: IMedxMediaSessionListener? = null
+    private var listener: IMedXMediaSessionListener? = null
 
     private lateinit var sessionToken: SessionToken
     private lateinit var mediaController: MediaController
@@ -86,7 +86,7 @@ class MedXMediaMediaSessionServicePlayer(
     }
 
     override fun <T : MedxMediaSessionService> initialize(
-        listener: IMedxMediaSessionListener,
+        listener: IMedXMediaSessionListener,
         clazz: Class<T>,
     ) {
         this.listener = listener
@@ -192,21 +192,6 @@ class MedXMediaMediaSessionServicePlayer(
             results.add(controller.getMediaItemAt(index))
         }
         return results
-    }
-
-    private fun resolveUniqueIdentifier(
-        mediaItem: MediaItem?,
-        mediaItemIndex: Int,
-    ): String {
-        if (mediaItem == null) return "item-$mediaItemIndex"
-        if (mediaItem.mediaId.isNotBlank()) return mediaItem.mediaId
-        mediaItem.localConfiguration?.uri?.toString()?.let { uri ->
-            if (uri.isNotBlank()) return uri
-        }
-        mediaItem.mediaMetadata.title?.toString()?.let { title ->
-            if (title.isNotBlank()) return "${title}-$mediaItemIndex"
-        }
-        return "item-$mediaItemIndex"
     }
 
     private fun requireController(): MediaController {

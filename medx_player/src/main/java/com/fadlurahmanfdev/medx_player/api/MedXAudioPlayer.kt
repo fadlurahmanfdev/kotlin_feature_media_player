@@ -8,12 +8,12 @@ import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
 import com.fadlurahmanfdev.medx_player.internal.player.ExoPlayerFactory
-import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngineV2
+import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 
 class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
     private val engine = createEngine()
-    internal fun createEngine(): MedXPlayerEngineV2 {
-        return MedXPlayerEngineV2(object : ExoPlayerFactory {
+    internal fun createEngine(): MedXPlayerEngine {
+        return MedXPlayerEngine(object : ExoPlayerFactory {
             override fun create(context: Context): ExoPlayer {
                 return ExoPlayer.Builder(context).build()
             }

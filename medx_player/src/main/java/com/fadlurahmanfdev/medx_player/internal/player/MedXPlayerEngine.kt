@@ -10,7 +10,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.internal.constant.MedxErrorConstant
 import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 
-internal class MedXPlayerEngineV2(private val exoPlayerFactory: ExoPlayerFactory) {
+internal class MedXPlayerEngine(private val exoPlayerFactory: ExoPlayerFactory) {
     companion object {
         private const val POSITION_UPDATE_INTERVAL_MS: Long = 500
     }

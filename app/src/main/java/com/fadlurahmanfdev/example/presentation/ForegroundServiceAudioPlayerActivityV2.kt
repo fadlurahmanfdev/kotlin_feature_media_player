@@ -19,7 +19,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.domain.service.AppMediaSessionService
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
-import com.fadlurahmanfdev.medx_player.api.IMedxMediaSessionListener
+import com.fadlurahmanfdev.medx_player.api.IMedXMediaSessionListener
 import com.fadlurahmanfdev.medx_player.api.MedXMediaMediaSessionServicePlayer
 import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
 
@@ -128,7 +128,7 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
 
         medXMediaSessionServicePlayer = MedXMediaMediaSessionServicePlayer(applicationContext)
         medXMediaSessionServicePlayer.initialize(
-            listener = object : IMedxMediaSessionListener {
+            listener = object : IMedXMediaSessionListener {
                 override fun onMediaControllerReady() {
                     playOrContinueSong()
                 }

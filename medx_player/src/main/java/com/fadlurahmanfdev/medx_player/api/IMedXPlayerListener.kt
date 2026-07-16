@@ -29,7 +29,6 @@ interface IMedXPlayerListener {
      *
      * @param mediaItem the current active media item
      * @param mediaItemIndex index of current media item in queue
-     * @param uniqueIdentifier unique identifier for active media item
      * */
     fun onCurrentMediaItemChanged(
         mediaItem: MediaItem?,
