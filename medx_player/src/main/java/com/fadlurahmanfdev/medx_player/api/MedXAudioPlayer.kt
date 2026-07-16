@@ -8,6 +8,7 @@ import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
+import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
 class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
     lateinit var exoPlayer: ExoPlayer
@@ -25,43 +26,10 @@ class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
 
     override fun initialize(listener: IMedXPlayerListener) {
         this.listener = listener
-        engine.initialize(context, enginePlayerListener = object : EnginePlayerListener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                super.onIsPlayingChanged(isPlaying)
-                listener.onIsPlayingChanged(isPlaying)
-            }
-
-            override fun onPositionChanged(position: Long) {
-                super.onPositionChanged(position)
-                listener.onPositionChanged(position)
-            }
-
-            override fun onDurationChanged(duration: Long) {
-                super.onDurationChanged(duration)
-                listener.onDurationChanged(duration)
-            }
-
-            override fun onCurrentMediaItemChanged(
-                mediaItem: MediaItem?,
-                mediaItemIndex: Int,
-            ) {
-                super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
-                listener.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
-            }
-
-            override fun onQueueChanged(
-                mediaItems: List<MediaItem>,
-                currentMediaItemIndex: Int,
-            ) {
-                super.onQueueChanged(mediaItems, currentMediaItemIndex)
-                listener.onQueueChanged(mediaItems, currentMediaItemIndex)
-            }
-
-            override fun onPlayerStateChanged(state: MedxPlayerState) {
-                super.onPlayerStateChanged(state)
-                listener.onPlayerStateChanged(state)
-            }
-        })
+        engine.initialize(
+            context,
+            enginePlayerListener = PublicListenerBridge(listener = listener)
+        )
     }
 
     override val position: Long

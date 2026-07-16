@@ -12,6 +12,7 @@ import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
+import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
 class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     lateinit var exoPlayer: ExoPlayer
@@ -30,45 +31,17 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
 
     override fun initialize(listener: IMedXVideoPlayerListener) {
         this.listener = listener
-        engine.initialize(context, enginePlayerListener = object : EnginePlayerListener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                super.onIsPlayingChanged(isPlaying)
-                listener.onIsPlayingChanged(isPlaying)
-            }
-
-            override fun onPositionChanged(position: Long) {
-                super.onPositionChanged(position)
-                listener.onPositionChanged(position)
-            }
-
-            override fun onDurationChanged(duration: Long) {
-                super.onDurationChanged(duration)
-                listener.onDurationChanged(duration)
-            }
-
-            override fun onCurrentMediaItemChanged(
-                mediaItem: MediaItem?,
-                mediaItemIndex: Int,
-            ) {
-                super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
-                listener.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
-            }
-
-            override fun onQueueChanged(
-                mediaItems: List<MediaItem>,
-                currentMediaItemIndex: Int,
-            ) {
-                super.onQueueChanged(mediaItems, currentMediaItemIndex)
-                listener.onQueueChanged(mediaItems, currentMediaItemIndex)
-            }
-
-            override fun onTracksChanged(tracks: Tracks) {
-                super.onTracksChanged(tracks)
-                val videoQualitySelection = qualityManager.onTracksChanged(tracks)
-                listener.onQualityTrackChanged(videoQualitySelection.availableQualities)
-                listener.onQualityChanged(videoQualitySelection.selectedQuality)
-            }
-        })
+        engine.initialize(
+            context,
+            enginePlayerListener = PublicListenerBridge(
+                listener = listener,
+                onTracksChangedExtra = { tracks ->
+                    val videoQualitySelection = qualityManager.onTracksChanged(tracks)
+                    listener.onQualityTrackChanged(videoQualitySelection.availableQualities)
+                    listener.onQualityChanged(videoQualitySelection.selectedQuality)
+                }
+            )
+        )
     }
 
     override val position: Long
@@ -104,7 +77,9 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     override fun hasNextMediaItem(): Boolean = engine.hasNextMediaItem()
     override fun hasPreviousMediaItem(): Boolean = engine.hasPreviousMediaItem()
 
-    override fun getAvailableVideoQualities(): List<VideoQuality> = qualityManager.getAvailableQualities()
+    override fun getAvailableVideoQualities(): List<VideoQuality> =
+        qualityManager.getAvailableQualities()
+
     override fun getSelectedVideoQuality(): VideoQuality? = qualityManager.getSelectedQuality()
     override fun selectVideoQuality(quality: VideoQuality) {
         val selectedQuality = qualityManager.select(exoPlayer, quality)
