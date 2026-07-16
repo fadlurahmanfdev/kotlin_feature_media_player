@@ -2,6 +2,7 @@ package com.fadlurahmanfdev.medx_player.api
 
 import android.content.Context
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -31,6 +32,21 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 super.onIsPlayingChanged(isPlaying)
                 listener.onIsPlayingChanged(isPlaying)
+            }
+
+            override fun onPositionChanged(position: Long) {
+                super.onPositionChanged(position)
+                listener.onPositionChanged(position)
+            }
+
+            override fun onDurationChanged(duration: Long) {
+                super.onDurationChanged(duration)
+                listener.onDurationChanged(duration)
+            }
+
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                super.onMediaMetadataChanged(mediaMetadata)
+                listener.onMediaMetadataChanged(mediaMetadata)
             }
 
             override fun onTracksChanged(tracks: Tracks) {
