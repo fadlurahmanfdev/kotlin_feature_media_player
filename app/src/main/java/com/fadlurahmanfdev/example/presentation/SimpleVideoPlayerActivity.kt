@@ -17,12 +17,12 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.medx_player.api.IMedxVideoPlayerListener
-import com.fadlurahmanfdev.medx_player.api.MedxVideoPlayer
+import com.fadlurahmanfdev.medx_player.api.MedXVideoPlayer
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
 
 class SimpleVideoPlayerActivity : AppCompatActivity() {
-    private lateinit var medxVideoPlayer: MedxVideoPlayer
+    private lateinit var medxVideoPlayer: MedXVideoPlayer
     private lateinit var playerView: PlayerView
     private lateinit var seekBar: SeekBar
     private lateinit var tvPosition: TextView
@@ -58,7 +58,7 @@ class SimpleVideoPlayerActivity : AppCompatActivity() {
         ivNext = findViewById(R.id.ivNext)
         ivQuality = findViewById(R.id.ivQuality)
 
-        medxVideoPlayer = MedxVideoPlayer(this)
+        medxVideoPlayer = MedXVideoPlayer(this)
         medxVideoPlayer.initialize(object : IMedxVideoPlayerListener {
 
             override fun onPositionChanged(position: Long) {

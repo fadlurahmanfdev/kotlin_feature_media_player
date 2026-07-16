@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -13,9 +14,14 @@ import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.internal.player.MedxPositionUpdateDispatcher
 import com.google.common.util.concurrent.MoreExecutors
 
-class MedXMediaSessionServicePlayer(
+class MedXMediaMediaSessionServicePlayer(
     private val context: Context,
-) : IMedxPlayer {
+) : IMedXMediaSessionServicePlayer {
+
+    companion object {
+        private const val POSITION_UPDATE_INTERVAL_MS: Long = 500
+    }
+
     override val position: Long
         get() = requireController().currentPosition
     override val duration: Long
@@ -28,9 +34,10 @@ class MedXMediaSessionServicePlayer(
     private lateinit var sessionToken: SessionToken
     private lateinit var mediaController: MediaController
 
-    private val positionDispatcher = MedxPositionUpdateDispatcher(intervalMs = 250L) {
-        listener?.onPositionChanged(position)
-    }
+    private val positionDispatcher =
+        MedxPositionUpdateDispatcher(intervalMs = POSITION_UPDATE_INTERVAL_MS) {
+            listener?.onPositionChanged(position)
+        }
 
     private fun startListenPosition() {
         positionDispatcher.start()
@@ -45,7 +52,7 @@ class MedXMediaSessionServicePlayer(
             override fun onPlaybackStateChanged(playbackState: Int) {
                 super.onPlaybackStateChanged(playbackState)
                 if (playbackState == Player.STATE_READY) {
-                    listener?.onDurationChanged(duration)
+                    listener?.onDurationChanged(requireController().duration)
                 }
                 listener?.onPlayerStateChanged(MedxPlayerStateMapper.fromPlaybackState(playbackState))
             }
@@ -57,7 +64,7 @@ class MedXMediaSessionServicePlayer(
         })
     }
 
-    fun <T : MedxMediaSessionService> initialize(
+    override fun <T : MedxMediaSessionService> initialize(
         listener: IMedxMediaSessionListener,
         clazz: Class<T>,
     ) {

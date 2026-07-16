@@ -5,15 +5,15 @@ import androidx.media3.session.MediaSessionService
 
 abstract class MedxMediaSessionService: MediaSessionService() {
 
-    lateinit var medxPlayer: MedxAudioPlayer
+    lateinit var medxPlayer: MedXAudioPlayer
     lateinit var mediaSession: MediaSession
 
     abstract val sessionId:String
 
     override fun onCreate() {
         super.onCreate()
-        medxPlayer = MedxAudioPlayer(applicationContext)
-        medxPlayer.initialize(object : IMedxPlayerListener {})
+        medxPlayer = MedXAudioPlayer(applicationContext)
+        medxPlayer.initialize(object : IMedXPlayerListener {})
 
         mediaSession = MediaSession.Builder(applicationContext, medxPlayer.exoPlayer)
             .setId(sessionId)

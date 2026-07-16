@@ -17,12 +17,12 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
-import com.fadlurahmanfdev.medx_player.api.MedxAudioPlayer
-import com.fadlurahmanfdev.medx_player.api.IMedxPlayerListener
+import com.fadlurahmanfdev.medx_player.api.MedXAudioPlayer
+import com.fadlurahmanfdev.medx_player.api.IMedXPlayerListener
 import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
 
-class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
-    lateinit var medxAudioPlayer: MedxAudioPlayer
+class SimpleAudioPlayerActivity : AppCompatActivity(), IMedXPlayerListener {
+    lateinit var medxAudioPlayer: MedXAudioPlayer
 
     lateinit var seekBar: SeekBar
 
@@ -54,7 +54,7 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedxPlayerListener {
             insets
         }
 
-        medxAudioPlayer = MedxAudioPlayer(this)
+        medxAudioPlayer = MedXAudioPlayer(this)
         medxAudioPlayer.initialize(this)
 
         val networkItems = ExampleSongAssetParser.parseMediaItems(this)

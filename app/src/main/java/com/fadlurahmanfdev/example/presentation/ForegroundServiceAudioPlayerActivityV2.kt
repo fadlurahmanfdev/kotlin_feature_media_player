@@ -18,7 +18,7 @@ import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.domain.service.AppMediaSessionService
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
 import com.fadlurahmanfdev.medx_player.api.IMedxMediaSessionListener
-import com.fadlurahmanfdev.medx_player.api.MedXMediaSessionServicePlayer
+import com.fadlurahmanfdev.medx_player.api.MedXMediaMediaSessionServicePlayer
 import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
 
 class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
@@ -33,7 +33,7 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
     lateinit var tvDuration: TextView
 
     private lateinit var mediaItems: List<MediaItem>
-    private lateinit var medXMediaSessionServicePlayer: MedXMediaSessionServicePlayer
+    private lateinit var medXMediaSessionServicePlayer: MedXMediaMediaSessionServicePlayer
 
     @UnstableApi
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,7 +108,7 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
             }
         }
 
-        medXMediaSessionServicePlayer = MedXMediaSessionServicePlayer(applicationContext)
+        medXMediaSessionServicePlayer = MedXMediaMediaSessionServicePlayer(applicationContext)
         medXMediaSessionServicePlayer.initialize(
             listener = object : IMedxMediaSessionListener {
                 override fun onReady() {

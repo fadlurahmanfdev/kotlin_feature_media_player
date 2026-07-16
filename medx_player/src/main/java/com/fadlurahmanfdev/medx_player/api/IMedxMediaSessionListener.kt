@@ -1,5 +1,5 @@
 package com.fadlurahmanfdev.medx_player.api
 
-interface IMedxMediaSessionListener : IMedxPlayerListener {
+interface IMedxMediaSessionListener : IMedXPlayerListener {
     fun onReady()
 }
