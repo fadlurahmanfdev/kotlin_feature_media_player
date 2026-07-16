@@ -142,10 +142,6 @@ class SimpleAudioPlayerForAudioFileActivity : AppCompatActivity(), IMedXPlayerLi
         medxAudioPlayer.release()
     }
 
-    override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-        super.onMediaMetadataChanged(mediaMetadata)
-    }
-
     override fun onPositionChanged(position: Long) {
         super.onPositionChanged(position)
         seekBar.progress = position.toInt()

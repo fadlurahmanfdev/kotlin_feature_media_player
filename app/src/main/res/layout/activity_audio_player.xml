@@ -28,9 +28,46 @@
         android:orientation="vertical"
         android:padding="18dp">
 
+        <TextView
+            android:id="@+id/tv_current_track_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Now Playing ID: -"
+            android:textColor="#656A73"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tv_current_track_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Unknown Title"
+            android:textColor="#16181D"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_current_track_artist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Unknown Artist"
+            android:textColor="#656A73"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_current_track_collection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Unknown Collection"
+            android:textColor="#656A73"
+            android:textSize="13sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
             android:orientation="horizontal">
 
             <ImageView
@@ -105,6 +142,31 @@
                 android:textColor="#656A73"
                 android:textSize="13sp" />
         </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_feature_item"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Queue Song"
+            android:textColor="#16181D"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_queue_song"
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:layout_marginTop="10dp"
+            tools:listitem="@layout/item_queue_song" />
     </LinearLayout>
 
 

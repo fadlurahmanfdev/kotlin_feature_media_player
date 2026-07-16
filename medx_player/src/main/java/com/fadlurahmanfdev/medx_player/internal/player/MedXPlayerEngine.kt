@@ -62,9 +62,27 @@ internal class MedXPlayerEngineV2(private val exoPlayerFactory: ExoPlayerFactory
                 enginePlayerListener.onTracksChanged(tracks)
             }
 
-            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-                super.onMediaMetadataChanged(mediaMetadata)
-                enginePlayerListener.onMediaMetadataChanged(mediaMetadata)
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                super.onMediaItemTransition(mediaItem, reason)
+                println("MASUK MEDIA ITEM TRANSITION ${mediaItem?.mediaMetadata}")
+                val currentMediaItemIndex = requirePlayer().currentMediaItemIndex
+                enginePlayerListener.onCurrentMediaItemChanged(
+                    mediaItem = mediaItem,
+                    mediaItemIndex = currentMediaItemIndex,
+                    uniqueIdentifier = resolveUniqueIdentifier(mediaItem, currentMediaItemIndex),
+                )
+                enginePlayerListener.onQueueChanged(
+                    mediaItems = getQueueSnapshot(),
+                    currentMediaItemIndex = currentMediaItemIndex,
+                )
+            }
+
+            override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+                super.onTimelineChanged(timeline, reason)
+                enginePlayerListener.onQueueChanged(
+                    mediaItems = getQueueSnapshot(),
+                    currentMediaItemIndex = requirePlayer().currentMediaItemIndex,
+                )
             }
         })
     }
@@ -121,6 +139,30 @@ internal class MedXPlayerEngineV2(private val exoPlayerFactory: ExoPlayerFactory
     fun release() {
         stop()
         requirePlayer().release()
+    }
+
+    private fun getQueueSnapshot(): List<MediaItem> {
+        val player = requirePlayer()
+        val results = arrayListOf<MediaItem>()
+        for (index in 0 until player.mediaItemCount) {
+            results.add(player.getMediaItemAt(index))
+        }
+        return results
+    }
+
+    private fun resolveUniqueIdentifier(
+        mediaItem: MediaItem?,
+        mediaItemIndex: Int,
+    ): String {
+        if (mediaItem == null) return "item-$mediaItemIndex"
+        if (mediaItem.mediaId.isNotBlank()) return mediaItem.mediaId
+        mediaItem.localConfiguration?.uri?.toString()?.let { uri ->
+            if (uri.isNotBlank()) return uri
+        }
+        mediaItem.mediaMetadata.title?.toString()?.let { title ->
+            if (title.isNotBlank()) return "${title}-$mediaItemIndex"
+        }
+        return "item-$mediaItemIndex"
     }
 
     private fun requirePlayer(): ExoPlayer {

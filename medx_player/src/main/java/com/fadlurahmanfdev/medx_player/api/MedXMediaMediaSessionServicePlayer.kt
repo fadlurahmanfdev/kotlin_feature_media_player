@@ -3,6 +3,7 @@ package com.fadlurahmanfdev.medx_player.api
 import android.content.ComponentName
 import android.content.Context
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -60,6 +61,28 @@ class MedXMediaMediaSessionServicePlayer(
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 super.onIsPlayingChanged(isPlaying)
                 listener?.onIsPlayingChanged(isPlaying)
+            }
+
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                super.onMediaItemTransition(mediaItem, reason)
+                val currentMediaItemIndex = requireController().currentMediaItemIndex
+                listener?.onCurrentMediaItemChanged(
+                    mediaItem = mediaItem,
+                    mediaItemIndex = currentMediaItemIndex,
+                    uniqueIdentifier = resolveUniqueIdentifier(mediaItem, currentMediaItemIndex),
+                )
+                listener?.onQueueChanged(
+                    mediaItems = getQueueSnapshot(),
+                    currentMediaItemIndex = currentMediaItemIndex,
+                )
+            }
+
+            override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+                super.onTimelineChanged(timeline, reason)
+                listener?.onQueueChanged(
+                    mediaItems = getQueueSnapshot(),
+                    currentMediaItemIndex = requireController().currentMediaItemIndex,
+                )
             }
         })
     }
@@ -143,6 +166,30 @@ class MedXMediaMediaSessionServicePlayer(
         if (!::mediaController.isInitialized) return
         stop()
         requireController().release()
+    }
+
+    private fun getQueueSnapshot(): List<MediaItem> {
+        val controller = requireController()
+        val results = arrayListOf<MediaItem>()
+        for (index in 0 until controller.mediaItemCount) {
+            results.add(controller.getMediaItemAt(index))
+        }
+        return results
+    }
+
+    private fun resolveUniqueIdentifier(
+        mediaItem: MediaItem?,
+        mediaItemIndex: Int,
+    ): String {
+        if (mediaItem == null) return "item-$mediaItemIndex"
+        if (mediaItem.mediaId.isNotBlank()) return mediaItem.mediaId
+        mediaItem.localConfiguration?.uri?.toString()?.let { uri ->
+            if (uri.isNotBlank()) return uri
+        }
+        mediaItem.mediaMetadata.title?.toString()?.let { title ->
+            if (title.isNotBlank()) return "${title}-$mediaItemIndex"
+        }
+        return "item-$mediaItemIndex"
     }
 
     private fun requireController(): MediaController {

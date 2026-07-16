@@ -44,9 +44,21 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
                 listener.onDurationChanged(duration)
             }
 
-            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-                super.onMediaMetadataChanged(mediaMetadata)
-                listener.onMediaMetadataChanged(mediaMetadata)
+            override fun onCurrentMediaItemChanged(
+                mediaItem: MediaItem?,
+                mediaItemIndex: Int,
+                uniqueIdentifier: String,
+            ) {
+                super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex, uniqueIdentifier)
+                listener.onCurrentMediaItemChanged(mediaItem, mediaItemIndex, uniqueIdentifier)
+            }
+
+            override fun onQueueChanged(
+                mediaItems: List<MediaItem>,
+                currentMediaItemIndex: Int,
+            ) {
+                super.onQueueChanged(mediaItems, currentMediaItemIndex)
+                listener.onQueueChanged(mediaItems, currentMediaItemIndex)
             }
 
             override fun onTracksChanged(tracks: Tracks) {

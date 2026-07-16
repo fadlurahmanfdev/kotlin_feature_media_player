@@ -1,5 +1,6 @@
 package com.fadlurahmanfdev.medx_player.internal.player
 
+import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Tracks
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
@@ -19,12 +20,17 @@ internal interface EnginePlayerListener {
      * @param position the position of media item
      * */
     fun onPositionChanged(position: Long) {}
-    /**
-     * Triggered when the media meta data of a media item changed.
-     *
-     * @param mediaMetadata the content of meta data of a media item
-     * */
-    fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {}
+    fun onCurrentMediaItemChanged(
+        mediaItem: MediaItem?,
+        mediaItemIndex: Int,
+        uniqueIdentifier: String,
+    ) {
+    }
+    fun onQueueChanged(
+        mediaItems: List<MediaItem>,
+        currentMediaItemIndex: Int,
+    ) {
+    }
 
     /**
      * Triggered when the is playing changed.

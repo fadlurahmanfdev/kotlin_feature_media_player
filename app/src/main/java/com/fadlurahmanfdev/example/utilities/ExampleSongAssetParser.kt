@@ -24,14 +24,18 @@ object ExampleSongAssetParser {
 
             val title = itemJson.optString("trackName").ifBlank { "Unknown Title" }
             val artist = itemJson.optString("artistName").ifBlank { "Unknown Artist" }
+            val collection = itemJson.optString("collectionName").ifBlank { "Unknown Collection" }
             val artworkUrl = itemJson.optString("artworkUrl100")
+            val trackId = itemJson.optLong("trackId", index.toLong())
 
             val builder = MediaItem.Builder()
+                .setMediaId(trackId.toString())
                 .setUri(previewUrl.toUri())
                 .setMediaMetadata(
                     MediaMetadata.Builder()
                         .setTitle(title)
                         .setArtist(artist)
+                        .setAlbumTitle(collection)
                         .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                         .apply {
                             if (artworkUrl.isNotBlank()) {
