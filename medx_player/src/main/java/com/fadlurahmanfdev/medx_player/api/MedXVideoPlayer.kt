@@ -2,6 +2,7 @@ package com.fadlurahmanfdev.medx_player.api
 
 import android.content.Context
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -9,16 +10,18 @@ import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.internal.player.MedxVideoQualityManager
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
-import com.fadlurahmanfdev.medx_player.internal.player.ExoPlayerFactory
+import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
 
 class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
-    private val engine = createEngine()
+    lateinit var exoPlayer: ExoPlayer
+    private val engine = createExoEngine()
     private val qualityManager = MedxVideoQualityManager()
-    internal fun createEngine(): MedXPlayerEngine {
-        return MedXPlayerEngine(object : ExoPlayerFactory {
-            override fun create(context: Context): ExoPlayer {
-                return ExoPlayer.Builder(context).build()
+    internal fun createExoEngine(): MedXPlayerEngine {
+        return MedXPlayerEngine(object : MedXPlayerFactory {
+            override fun create(context: Context): Player {
+                exoPlayer = ExoPlayer.Builder(context).build()
+                return exoPlayer
             }
         })
     }
@@ -68,8 +71,6 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
         })
     }
 
-    override val exoPlayer: ExoPlayer
-        get() = engine.exoPlayer
     override val position: Long
         get() = engine.position
     override val duration: Long
@@ -91,11 +92,11 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
 
     @UnstableApi
     override fun setMediaSources(mediaSources: List<MediaSource>) =
-        engine.setMediaSources(mediaSources)
+        exoPlayer.setMediaSources(mediaSources)
 
     @UnstableApi
     override fun addMediaSources(mediaSources: List<MediaSource>) =
-        engine.addMediaSources(mediaSources)
+        exoPlayer.addMediaSources(mediaSources)
 
     override fun setMediaItems(mediaItems: List<MediaItem>) = engine.setMediaItems(mediaItems)
 
@@ -106,12 +107,12 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     override fun getAvailableVideoQualities(): List<VideoQuality> = qualityManager.getAvailableQualities()
     override fun getSelectedVideoQuality(): VideoQuality? = qualityManager.getSelectedQuality()
     override fun selectVideoQuality(quality: VideoQuality) {
-        val selectedQuality = qualityManager.select(engine.exoPlayer, quality)
+        val selectedQuality = qualityManager.select(exoPlayer, quality)
         listener?.onQualityChanged(selectedQuality)
     }
 
     override fun clearVideoQualityOverride() {
-        qualityManager.clearSelection(engine.exoPlayer)
+        qualityManager.clearSelection(exoPlayer)
         listener?.onQualityChanged(null)
     }
 }

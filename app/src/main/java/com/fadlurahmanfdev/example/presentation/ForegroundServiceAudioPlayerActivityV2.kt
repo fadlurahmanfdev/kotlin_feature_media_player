@@ -1,5 +1,6 @@
 package com.fadlurahmanfdev.example.presentation
 
+import android.content.ComponentName
 import android.content.ContentResolver
 import android.net.Uri
 import android.os.Bundle
@@ -14,14 +15,17 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.fadlurahmanfdev.example.R
 import com.fadlurahmanfdev.example.domain.service.AppMediaSessionService
 import com.fadlurahmanfdev.example.utilities.ExampleSongAssetParser
 import com.fadlurahmanfdev.medx_player.api.IMedXMediaSessionListener
-import com.fadlurahmanfdev.medx_player.api.MedXMediaMediaSessionServicePlayer
+import com.fadlurahmanfdev.medx_player.api.MedXMediaSessionServicePlayer
 import com.fadlurahmanfdev.medx_player.internal.utils.MedxPlayerUtilities
+import com.google.common.util.concurrent.MoreExecutors
 
 class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
 
@@ -40,7 +44,7 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
     lateinit var rvQueueSong: RecyclerView
 
     private lateinit var mediaItems: List<MediaItem>
-    private lateinit var medXMediaSessionServicePlayer: MedXMediaMediaSessionServicePlayer
+    private lateinit var medXMediaSessionServicePlayer: MedXMediaSessionServicePlayer
     private lateinit var queueSongAdapter: QueueSongAdapter
 
     @UnstableApi
@@ -126,62 +130,92 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
             }
         }
 
-        medXMediaSessionServicePlayer = MedXMediaMediaSessionServicePlayer(applicationContext)
-        medXMediaSessionServicePlayer.initialize(
-            listener = object : IMedXMediaSessionListener {
-                override fun onMediaControllerReady() {
-                    playOrContinueSong()
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(
+                p0: SeekBar?,
+                positionMs: Int,
+                fromUser: Boolean
+            ) {
+                if(fromUser){
+                    medXMediaSessionServicePlayer.seekTo(positionMs.toLong())
                 }
+            }
 
-                override fun onPositionChanged(position: Long) {
-                    super.onPositionChanged(position)
-                    seekBar.progress = position.toInt()
-                    tvPosition.text = MedxPlayerUtilities.formatDuration(position)
-                }
+            override fun onStartTrackingTouch(p0: SeekBar?) {
 
-                override fun onDurationChanged(duration: Long) {
-                    super.onDurationChanged(duration)
-                    seekBar.max = duration.toInt()
-                    tvDuration.text = MedxPlayerUtilities.formatDuration(duration)
-                }
+            }
 
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    super.onIsPlayingChanged(isPlaying)
-                    if (isPlaying) {
-                        ivPlay.setImageDrawable(
-                            ContextCompat.getDrawable(
-                                this@ForegroundServiceAudioPlayerActivityV2,
-                                R.drawable.baseline_pause_24
-                            )
-                        )
-                    } else {
-                        ivPlay.setImageDrawable(
-                            ContextCompat.getDrawable(
-                                this@ForegroundServiceAudioPlayerActivityV2,
-                                R.drawable.baseline_play_arrow_24
-                            )
-                        )
-                    }
-                }
+            override fun onStopTrackingTouch(p0: SeekBar?) {
 
-                override fun onCurrentMediaItemChanged(
-                    mediaItem: MediaItem?,
-                    mediaItemIndex: Int,
-                ) {
-                    super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
-                    renderCurrentTrack(mediaItem, mediaItem?.mediaId ?: "-")
-                }
+            }
 
-                override fun onQueueChanged(
-                    mediaItems: List<MediaItem>,
-                    currentMediaItemIndex: Int
-                ) {
-                    super.onQueueChanged(mediaItems, currentMediaItemIndex)
-                    renderQueue(mediaItems, currentMediaItemIndex)
-                }
-            },
-            clazz = AppMediaSessionService::class.java,
+        })
+
+        val sessionToken = SessionToken(
+            applicationContext,
+            ComponentName(applicationContext, AppMediaSessionService::class.java)
         )
+        val mediaControllerFuture =
+            MediaController.Builder(applicationContext, sessionToken).buildAsync()
+        mediaControllerFuture.addListener({
+            val mediaController = mediaControllerFuture.get()
+            medXMediaSessionServicePlayer =
+                MedXMediaSessionServicePlayer(applicationContext, mediaController)
+            medXMediaSessionServicePlayer.initialize(
+                listener = object : IMedXMediaSessionListener {
+
+                    override fun onPositionChanged(position: Long) {
+                        super.onPositionChanged(position)
+                        seekBar.progress = position.toInt()
+                        tvPosition.text = MedxPlayerUtilities.formatDuration(position)
+                    }
+
+                    override fun onDurationChanged(duration: Long) {
+                        super.onDurationChanged(duration)
+                        seekBar.max = duration.toInt()
+                        tvDuration.text = MedxPlayerUtilities.formatDuration(duration)
+                    }
+
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        super.onIsPlayingChanged(isPlaying)
+                        if (isPlaying) {
+                            ivPlay.setImageDrawable(
+                                ContextCompat.getDrawable(
+                                    this@ForegroundServiceAudioPlayerActivityV2,
+                                    R.drawable.baseline_pause_24
+                                )
+                            )
+                        } else {
+                            ivPlay.setImageDrawable(
+                                ContextCompat.getDrawable(
+                                    this@ForegroundServiceAudioPlayerActivityV2,
+                                    R.drawable.baseline_play_arrow_24
+                                )
+                            )
+                        }
+                    }
+
+                    override fun onCurrentMediaItemChanged(
+                        mediaItem: MediaItem?,
+                        mediaItemIndex: Int,
+                    ) {
+                        super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
+                        renderCurrentTrack(mediaItem, mediaItem?.mediaId ?: "-")
+                    }
+
+                    override fun onQueueChanged(
+                        mediaItems: List<MediaItem>,
+                        currentMediaItemIndex: Int
+                    ) {
+                        super.onQueueChanged(mediaItems, currentMediaItemIndex)
+                        renderQueue(mediaItems, currentMediaItemIndex)
+                    }
+                },
+            )
+
+            playOrContinueSong()
+        }, MoreExecutors.directExecutor())
+
     }
 
     private fun playOrContinueSong() {

@@ -2,23 +2,25 @@ package com.fadlurahmanfdev.medx_player.api
 
 import android.content.Context
 import androidx.media3.common.MediaItem
-import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
-import com.fadlurahmanfdev.medx_player.internal.player.ExoPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
+import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 
 class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
+    lateinit var exoPlayer: ExoPlayer
     private val engine = createEngine()
     internal fun createEngine(): MedXPlayerEngine {
-        return MedXPlayerEngine(object : ExoPlayerFactory {
-            override fun create(context: Context): ExoPlayer {
-                return ExoPlayer.Builder(context).build()
+        return MedXPlayerEngine(object : MedXPlayerFactory {
+            override fun create(context: Context): Player {
+                exoPlayer = ExoPlayer.Builder(context).build()
+                return exoPlayer
             }
         })
     }
+
     private var listener: IMedXPlayerListener? = null
 
     override fun initialize(listener: IMedXPlayerListener) {
@@ -62,8 +64,6 @@ class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
         })
     }
 
-    override val exoPlayer: ExoPlayer
-        get() = engine.exoPlayer
     override val position: Long
         get() = engine.position
     override val duration: Long
@@ -82,14 +82,6 @@ class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
     override fun seekToPreviousMediaItem() = engine.seekToPreviousMediaItem()
     override fun stop() = engine.stop()
     override fun release() = engine.release()
-
-    @UnstableApi
-    override fun setMediaSources(mediaSources: List<MediaSource>) =
-        engine.setMediaSources(mediaSources)
-
-    @UnstableApi
-    override fun addMediaSources(mediaSources: List<MediaSource>) =
-        engine.addMediaSources(mediaSources)
 
     override fun setMediaItems(mediaItems: List<MediaItem>) = engine.setMediaItems(mediaItems)
 

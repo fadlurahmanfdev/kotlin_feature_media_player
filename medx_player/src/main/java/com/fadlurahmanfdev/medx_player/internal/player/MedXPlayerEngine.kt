@@ -4,18 +4,15 @@ import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.internal.constant.MedxErrorConstant
 import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 
-internal class MedXPlayerEngine(private val exoPlayerFactory: ExoPlayerFactory) {
+internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory) {
     companion object {
         private const val POSITION_UPDATE_INTERVAL_MS: Long = 500
     }
 
-    lateinit var exoPlayer: ExoPlayer
+    lateinit var exoPlayer: Player
     private var enginePlayerListener: EnginePlayerListener? = null
 
     private val positionUpdateDispatcher = MedxPositionUpdateDispatcher(
@@ -102,14 +99,6 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: ExoPlayerFactory) 
         }
     }
 
-    @UnstableApi
-    fun setMediaSources(mediaSources: List<MediaSource>) =
-        requirePlayer().setMediaSources(mediaSources)
-
-    @UnstableApi
-    fun addMediaSources(mediaSources: List<MediaSource>) =
-        requirePlayer().addMediaSources(mediaSources)
-
     fun setMediaItems(mediaItems: List<MediaItem>) = requirePlayer().setMediaItems(mediaItems)
     fun addMediaItems(mediaItems: List<MediaItem>) = requirePlayer().addMediaItems(mediaItems)
     fun play() {
@@ -133,6 +122,8 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: ExoPlayerFactory) 
     fun stop() {
         requirePlayer().stop()
         stopListenPosition()
+        seekTo(0, 0)
+        enginePlayerListener?.onPositionChanged(0)
     }
 
     fun release() {
@@ -143,7 +134,7 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: ExoPlayerFactory) 
     private fun getQueueSnapshot(): List<MediaItem> =
         QueueSnapshotFactory.fromPlayer(requirePlayer())
 
-    private fun requirePlayer(): ExoPlayer {
+    private fun requirePlayer(): Player {
         if (!::exoPlayer.isInitialized) throw MedxErrorConstant.EXOPLAYER_NOT_INITIALIZED
         return exoPlayer
     }
