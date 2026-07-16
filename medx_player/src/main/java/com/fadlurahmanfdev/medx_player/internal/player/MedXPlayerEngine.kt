@@ -123,7 +123,9 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: ExoPlayerFactory) 
     }
 
     fun seekTo(positionMs: Long) = requirePlayer().seekTo(positionMs)
-    fun seekTo(mediaItemIndex: Int, positionMs: Long) = requirePlayer().seekTo(mediaItemIndex, positionMs)
+    fun seekTo(mediaItemIndex: Int, positionMs: Long) =
+        requirePlayer().seekTo(mediaItemIndex, positionMs)
+
     fun seekToNextMediaItem() = requirePlayer().seekToNextMediaItem()
     fun seekToPreviousMediaItem() = requirePlayer().seekToPreviousMediaItem()
     fun hasNextMediaItem(): Boolean = requirePlayer().hasNextMediaItem()
@@ -138,14 +140,8 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: ExoPlayerFactory) 
         requirePlayer().release()
     }
 
-    private fun getQueueSnapshot(): List<MediaItem> {
-        val player = requirePlayer()
-        val results = arrayListOf<MediaItem>()
-        for (index in 0 until player.mediaItemCount) {
-            results.add(player.getMediaItemAt(index))
-        }
-        return results
-    }
+    private fun getQueueSnapshot(): List<MediaItem> =
+        QueueSnapshotFactory.fromPlayer(requirePlayer())
 
     private fun requirePlayer(): ExoPlayer {
         if (!::exoPlayer.isInitialized) throw MedxErrorConstant.EXOPLAYER_NOT_INITIALIZED

@@ -11,6 +11,7 @@ import androidx.media3.session.SessionToken
 import com.fadlurahmanfdev.medx_player.internal.constant.MedxErrorConstant
 import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
 import com.fadlurahmanfdev.medx_player.internal.player.MedxPositionUpdateDispatcher
+import com.fadlurahmanfdev.medx_player.internal.player.QueueSnapshotFactory
 import com.google.common.util.concurrent.MoreExecutors
 
 class MedXMediaMediaSessionServicePlayer(
@@ -43,6 +44,7 @@ class MedXMediaMediaSessionServicePlayer(
     private fun startListenPosition() {
         positionDispatcher.start()
     }
+
     private fun stopListenPosition() {
         positionDispatcher.stop()
     }
@@ -185,14 +187,8 @@ class MedXMediaMediaSessionServicePlayer(
         requireController().release()
     }
 
-    private fun getQueueSnapshot(): List<MediaItem> {
-        val controller = requireController()
-        val results = arrayListOf<MediaItem>()
-        for (index in 0 until controller.mediaItemCount) {
-            results.add(controller.getMediaItemAt(index))
-        }
-        return results
-    }
+    private fun getQueueSnapshot(): List<MediaItem> =
+        QueueSnapshotFactory.fromPlayer(requireController())
 
     private fun requireController(): MediaController {
         if (!::mediaController.isInitialized) throw MedxErrorConstant.MEDIA_CONTROLLER_NOT_INITIALIZED
