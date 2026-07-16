@@ -3,7 +3,7 @@ package com.fadlurahmanfdev.medx_player.internal.player
 import android.os.Handler
 import android.os.Looper
 
-internal class MedxPositionUpdateDispatcher(
+internal class MedXPositionUpdateDispatcher(
     private val intervalMs: Long,
     looper: Looper = Looper.getMainLooper(),
     private val onTick: () -> Unit,

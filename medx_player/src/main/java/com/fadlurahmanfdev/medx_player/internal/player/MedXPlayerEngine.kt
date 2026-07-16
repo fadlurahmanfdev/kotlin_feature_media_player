@@ -5,7 +5,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import com.fadlurahmanfdev.medx_player.internal.constant.MedxErrorConstant
-import com.fadlurahmanfdev.medx_player.internal.mapper.MedxPlayerStateMapper
+import com.fadlurahmanfdev.medx_player.internal.mapper.MedXPlayerStateMapper
 
 internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory) {
     companion object {
@@ -15,7 +15,7 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
     lateinit var exoPlayer: Player
     private var enginePlayerListener: EnginePlayerListener? = null
 
-    private val positionUpdateDispatcher = MedxPositionUpdateDispatcher(
+    private val positionUpdateDispatcher = MedXPositionUpdateDispatcher(
         intervalMs = POSITION_UPDATE_INTERVAL_MS,
         onTick = {
             enginePlayerListener?.onPositionChanged(requirePlayer().currentPosition)
@@ -47,7 +47,7 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
                 }
 
                 enginePlayerListener.onPlayerStateChanged(
-                    MedxPlayerStateMapper.fromPlaybackState(
+                    MedXPlayerStateMapper.fromPlaybackState(
                         playbackState
                     )
                 )

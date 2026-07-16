@@ -3,12 +3,12 @@ package com.fadlurahmanfdev.medx_player.api
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
-abstract class MedxMediaSessionService: MediaSessionService() {
+abstract class MedxMediaSessionService : MediaSessionService() {
 
     lateinit var medxPlayer: MedXAudioPlayer
     lateinit var mediaSession: MediaSession
 
-    abstract val sessionId:String
+    abstract val sessionId: String
 
     override fun onCreate() {
         super.onCreate()
@@ -30,3 +30,5 @@ abstract class MedxMediaSessionService: MediaSessionService() {
         return mediaSession
     }
 }
+
+typealias MedXMediaSessionService = MedxMediaSessionService

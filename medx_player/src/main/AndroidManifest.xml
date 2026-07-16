@@ -2,11 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <application>
-        <service
-            android:name=".api.MedxMediaSessionService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback"/>
-    </application>
+    <application />
 
 </manifest>

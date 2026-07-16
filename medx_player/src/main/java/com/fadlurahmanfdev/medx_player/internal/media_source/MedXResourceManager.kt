@@ -21,8 +21,8 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.fadlurahmanfdev.medx_player.internal.cache.MedxCacheUtilities
 
-class MedxResourceManager {
-    private val mediaSourceFactories = mutableMapOf<Int, IMedxMediaSourceFactory>()
+class MedXResourceManager {
+    private val mediaSourceFactories = mutableMapOf<Int, MedXMediaSourceFactory>()
 
     @UnstableApi
     fun initialize() = registerDefaultMediaSourceFactories()
@@ -43,7 +43,7 @@ class MedxResourceManager {
         }
     }
 
-    fun registerMediaSourceFactory(contentType: Int, factory: IMedxMediaSourceFactory) {
+    fun registerMediaSourceFactory(contentType: Int, factory: MedXMediaSourceFactory) {
         mediaSourceFactories[contentType] = factory
     }
 
@@ -83,49 +83,24 @@ class MedxResourceManager {
             .createMediaSource(mediaItem)
     }
 
-    /**
-     * Create Default Datasource Factory.
-     *
-     * Used for performing audio player from default datasource.
-     * */
     fun defaultDatasourceFactory(context: Context): DefaultDataSource.Factory {
         return DefaultDataSource.Factory(context)
     }
 
-    /**
-     * Create HTTP Datasource Factory.
-     *
-     * Used for performing audio player from HTTP.
-     * */
     fun httpDatasourceFactory(): DefaultHttpDataSource.Factory {
         return DefaultHttpDataSource.Factory()
     }
 
-    /**
-     * Create File Datasource Factory.
-     *
-     * Used for performing audio player from device file.
-     * */
     @UnstableApi
     fun fileDatasourceFactory(): FileDataSource.Factory {
         return FileDataSource.Factory()
     }
 
-    /**
-     * Create Raw Datasource Factory.
-     *
-     * Used for performing audio player from raw resource/directory
-     * */
     @UnstableApi
     fun rawDatasourceFactory(context: Context): DataSource.Factory {
         return DataSource.Factory { RawResourceDataSource(context) }
     }
 
-    /**
-     * Create Cache Datasource Factory.
-     *
-     * Used for performing audio player cached from previous player.
-     * */
     @UnstableApi
     fun cacheDatasourceFactory(
         context: Context,

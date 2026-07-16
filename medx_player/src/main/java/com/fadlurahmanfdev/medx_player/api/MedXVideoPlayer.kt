@@ -7,9 +7,9 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
-import com.fadlurahmanfdev.medx_player.internal.player.MedxVideoQualityManager
+import com.fadlurahmanfdev.medx_player.internal.player.MedXVideoQualityManager
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
-import com.fadlurahmanfdev.medx_player.internal.media_source.MedxResourceManager
+import com.fadlurahmanfdev.medx_player.internal.media_source.MedXResourceManager
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
@@ -18,8 +18,8 @@ import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     lateinit var exoPlayer: ExoPlayer
     private val engine = createExoEngine()
-    private val qualityManager = MedxVideoQualityManager()
-    private val medxResourceManager = MedxResourceManager()
+    private val qualityManager = MedXVideoQualityManager()
+    private val medxResourceManager = MedXResourceManager()
     internal fun createExoEngine(): MedXPlayerEngine {
         return MedXPlayerEngine(object : MedXPlayerFactory {
             override fun create(context: Context): Player {

@@ -4,7 +4,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.exoplayer.source.MediaSource
 
-fun interface IMedxMediaSourceFactory {
+fun interface MedXMediaSourceFactory {
     fun create(
         mediaItem: MediaItem,
         cacheDataSourceFactory: CacheDataSource.Factory,

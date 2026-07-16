@@ -3,7 +3,7 @@ package com.fadlurahmanfdev.medx_player.internal.mapper
 import androidx.media3.common.Player
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 
-object MedxPlayerStateMapper {
+object MedXPlayerStateMapper {
     fun fromPlaybackState(@Player.State playbackState: Int): MedxPlayerState {
         return when (playbackState) {
             Player.STATE_IDLE -> MedxPlayerState.IDLE
