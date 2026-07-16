@@ -9,6 +9,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import com.fadlurahmanfdev.medx_player.internal.player.MedxVideoQualityManager
 import com.fadlurahmanfdev.medx_player.domain.model.VideoQuality
+import com.fadlurahmanfdev.medx_player.internal.media_source.MedxResourceManager
 import com.fadlurahmanfdev.medx_player.internal.player.EnginePlayerListener
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerEngine
@@ -18,6 +19,7 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     lateinit var exoPlayer: ExoPlayer
     private val engine = createExoEngine()
     private val qualityManager = MedxVideoQualityManager()
+    private val medxResourceManager = MedxResourceManager()
     internal fun createExoEngine(): MedXPlayerEngine {
         return MedXPlayerEngine(object : MedXPlayerFactory {
             override fun create(context: Context): Player {
@@ -29,8 +31,10 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
 
     private var listener: IMedXVideoPlayerListener? = null
 
+    @UnstableApi
     override fun initialize(listener: IMedXVideoPlayerListener) {
         this.listener = listener
+        medxResourceManager.initialize()
         engine.initialize(
             context,
             enginePlayerListener = PublicListenerBridge(
@@ -71,9 +75,24 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     override fun addMediaSources(mediaSources: List<MediaSource>) =
         exoPlayer.addMediaSources(mediaSources)
 
-    override fun setMediaItems(mediaItems: List<MediaItem>) = engine.setMediaItems(mediaItems)
+    @UnstableApi
+    override fun setMediaItems(mediaItems: List<MediaItem>) =
+        setMediaSources(mediaItems.map { mediaItem ->
+            medxResourceManager.convertMediaItemToMediaSource(
+                context,
+                mediaItem
+            )
+        })
 
-    override fun addMediaItems(mediaItems: List<MediaItem>) = engine.addMediaItems(mediaItems)
+    @UnstableApi
+    override fun addMediaItems(mediaItems: List<MediaItem>) =
+        addMediaSources(mediaItems.map { mediaItem ->
+            medxResourceManager.convertMediaItemToMediaSource(
+                context,
+                mediaItem
+            )
+        })
+
     override fun hasNextMediaItem(): Boolean = engine.hasNextMediaItem()
     override fun hasPreviousMediaItem(): Boolean = engine.hasPreviousMediaItem()
 

@@ -21,13 +21,11 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.fadlurahmanfdev.medx_player.internal.cache.MedxCacheUtilities
 
-@UnstableApi
-class MedxResourceManager : IMedxResourceManager {
+class MedxResourceManager {
     private val mediaSourceFactories = mutableMapOf<Int, IMedxMediaSourceFactory>()
 
-    init {
-        registerDefaultMediaSourceFactories()
-    }
+    @UnstableApi
+    fun initialize() = registerDefaultMediaSourceFactories()
 
     @UnstableApi
     private fun registerDefaultMediaSourceFactories() {
@@ -45,11 +43,11 @@ class MedxResourceManager : IMedxResourceManager {
         }
     }
 
-    override fun registerMediaSourceFactory(contentType: Int, factory: IMedxMediaSourceFactory) {
+    fun registerMediaSourceFactory(contentType: Int, factory: IMedxMediaSourceFactory) {
         mediaSourceFactories[contentType] = factory
     }
 
-    override fun unregisterMediaSourceFactory(contentType: Int) {
+    fun unregisterMediaSourceFactory(contentType: Int) {
         mediaSourceFactories.remove(contentType)
     }
 
@@ -68,7 +66,7 @@ class MedxResourceManager : IMedxResourceManager {
         return Util.inferContentType(localConfiguration.uri)
     }
 
-    override fun convertMediaItemToMediaSource(
+    fun convertMediaItemToMediaSource(
         context: Context,
         mediaItem: MediaItem
     ): MediaSource {
@@ -84,12 +82,13 @@ class MedxResourceManager : IMedxResourceManager {
         return ProgressiveMediaSource.Factory(dataSourceFactory)
             .createMediaSource(mediaItem)
     }
+
     /**
      * Create Default Datasource Factory.
      *
      * Used for performing audio player from default datasource.
      * */
-    override fun defaultDatasourceFactory(context: Context): DefaultDataSource.Factory {
+    fun defaultDatasourceFactory(context: Context): DefaultDataSource.Factory {
         return DefaultDataSource.Factory(context)
     }
 
@@ -98,7 +97,7 @@ class MedxResourceManager : IMedxResourceManager {
      *
      * Used for performing audio player from HTTP.
      * */
-    override fun httpDatasourceFactory(): DefaultHttpDataSource.Factory {
+    fun httpDatasourceFactory(): DefaultHttpDataSource.Factory {
         return DefaultHttpDataSource.Factory()
     }
 
@@ -108,7 +107,7 @@ class MedxResourceManager : IMedxResourceManager {
      * Used for performing audio player from device file.
      * */
     @UnstableApi
-    override fun fileDatasourceFactory(): FileDataSource.Factory {
+    fun fileDatasourceFactory(): FileDataSource.Factory {
         return FileDataSource.Factory()
     }
 
@@ -118,7 +117,7 @@ class MedxResourceManager : IMedxResourceManager {
      * Used for performing audio player from raw resource/directory
      * */
     @UnstableApi
-    override fun rawDatasourceFactory(context: Context): DataSource.Factory {
+    fun rawDatasourceFactory(context: Context): DataSource.Factory {
         return DataSource.Factory { RawResourceDataSource(context) }
     }
 
@@ -128,7 +127,7 @@ class MedxResourceManager : IMedxResourceManager {
      * Used for performing audio player cached from previous player.
      * */
     @UnstableApi
-    override fun cacheDatasourceFactory(
+    fun cacheDatasourceFactory(
         context: Context,
         dataSourceFactory: DataSource.Factory
     ): CacheDataSource.Factory {
