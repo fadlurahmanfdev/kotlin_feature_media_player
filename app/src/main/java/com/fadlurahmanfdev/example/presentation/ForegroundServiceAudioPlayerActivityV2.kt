@@ -193,8 +193,6 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
                 mediaItems.firstOrNull()?.mediaId ?: ""
             )
             medXMediaSessionServicePlayer.prepare(playWhenReady = true)
-        } else {
-            medXMediaSessionServicePlayer.startListenPosition()
         }
     }
 

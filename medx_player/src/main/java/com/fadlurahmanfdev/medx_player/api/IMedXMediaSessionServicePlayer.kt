@@ -6,7 +6,4 @@ interface IMedXMediaSessionServicePlayer : IMedXPlayer {
         listener: IMedxMediaSessionListener,
         clazz: Class<T>,
     )
-
-    fun startListenPosition()
-    fun stopListenPosition()
 }

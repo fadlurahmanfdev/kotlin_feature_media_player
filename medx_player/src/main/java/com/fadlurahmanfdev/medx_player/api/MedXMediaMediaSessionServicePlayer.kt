@@ -40,10 +40,10 @@ class MedXMediaMediaSessionServicePlayer(
             listener?.onPositionChanged(position)
         }
 
-    override fun startListenPosition() {
+    private fun startListenPosition() {
         positionDispatcher.start()
     }
-    override fun stopListenPosition() {
+    private fun stopListenPosition() {
         positionDispatcher.stop()
     }
 
