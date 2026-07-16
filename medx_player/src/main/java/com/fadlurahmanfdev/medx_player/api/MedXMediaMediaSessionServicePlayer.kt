@@ -3,10 +3,8 @@ package com.fadlurahmanfdev.medx_player.api
 import android.content.ComponentName
 import android.content.Context
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -29,6 +27,8 @@ class MedXMediaMediaSessionServicePlayer(
         get() = requireController().duration
     override val isPlaying: Boolean
         get() = requireController().isPlaying
+    override val isConnected: Boolean
+        get() = requireController().isConnected
 
     private var listener: IMedxMediaSessionListener? = null
 
@@ -40,11 +40,10 @@ class MedXMediaMediaSessionServicePlayer(
             listener?.onPositionChanged(position)
         }
 
-    private fun startListenPosition() {
+    override fun startListenPosition() {
         positionDispatcher.start()
     }
-
-    private fun stopListenPosition() {
+    override fun stopListenPosition() {
         positionDispatcher.stop()
     }
 
@@ -69,7 +68,6 @@ class MedXMediaMediaSessionServicePlayer(
                 listener?.onCurrentMediaItemChanged(
                     mediaItem = mediaItem,
                     mediaItemIndex = currentMediaItemIndex,
-                    uniqueIdentifier = resolveUniqueIdentifier(mediaItem, currentMediaItemIndex),
                 )
                 listener?.onQueueChanged(
                     mediaItems = getQueueSnapshot(),
@@ -98,7 +96,26 @@ class MedXMediaMediaSessionServicePlayer(
         mediaControllerFuture.addListener({
             mediaController = mediaControllerFuture.get()
             startListenPlayer()
-            listener.onReady()
+            listener.onMediaControllerReady()
+            if (requireController().isPlaying) {
+                listener.onIsPlayingChanged(requireController().isPlaying)
+                listener.onDurationChanged(requireController().duration)
+                listener.onPositionChanged(requireController().currentPosition)
+                listener.onPlayerStateChanged(
+                    MedxPlayerStateMapper.fromPlaybackState(
+                        requireController().playbackState
+                    )
+                )
+                listener.onCurrentMediaItemChanged(
+                    requireController().currentMediaItem,
+                    requireController().currentMediaItemIndex
+                )
+                listener.onQueueChanged(
+                    getQueueSnapshot(),
+                    requireController().currentMediaItemIndex
+                )
+                startListenPosition()
+            }
         }, MoreExecutors.directExecutor())
     }
 

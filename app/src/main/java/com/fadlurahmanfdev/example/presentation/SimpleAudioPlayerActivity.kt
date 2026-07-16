@@ -185,10 +185,9 @@ class SimpleAudioPlayerActivity : AppCompatActivity(), IMedXPlayerListener {
     override fun onCurrentMediaItemChanged(
         mediaItem: MediaItem?,
         mediaItemIndex: Int,
-        uniqueIdentifier: String,
     ) {
-        super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex, uniqueIdentifier)
-        renderCurrentTrack(mediaItem, uniqueIdentifier)
+        super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
+        renderCurrentTrack(mediaItem, mediaItem?.mediaId ?: "")
     }
 
     override fun onQueueChanged(mediaItems: List<MediaItem>, currentMediaItemIndex: Int) {

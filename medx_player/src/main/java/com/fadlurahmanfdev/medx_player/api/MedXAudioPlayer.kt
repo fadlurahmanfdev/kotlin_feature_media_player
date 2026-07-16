@@ -2,7 +2,6 @@ package com.fadlurahmanfdev.medx_player.api
 
 import android.content.Context
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
@@ -43,10 +42,9 @@ class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
             override fun onCurrentMediaItemChanged(
                 mediaItem: MediaItem?,
                 mediaItemIndex: Int,
-                uniqueIdentifier: String,
             ) {
-                super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex, uniqueIdentifier)
-                listener.onCurrentMediaItemChanged(mediaItem, mediaItemIndex, uniqueIdentifier)
+                super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
+                listener.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
             }
 
             override fun onQueueChanged(

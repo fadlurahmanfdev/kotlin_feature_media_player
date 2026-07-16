@@ -1,7 +1,6 @@
 package com.fadlurahmanfdev.medx_player.api
 
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
 
@@ -35,7 +34,6 @@ interface IMedXPlayerListener {
     fun onCurrentMediaItemChanged(
         mediaItem: MediaItem?,
         mediaItemIndex: Int,
-        uniqueIdentifier: String,
     ) {}
     /**
      * Triggered when queue content or index changed.

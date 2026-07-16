@@ -1,9 +1,7 @@
 package com.fadlurahmanfdev.medx_player.internal.player
 
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Tracks
-import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlaybackAction
 import com.fadlurahmanfdev.medx_player.domain.enums.MedxPlayerState
 
 internal interface EnginePlayerListener {
@@ -23,7 +21,6 @@ internal interface EnginePlayerListener {
     fun onCurrentMediaItemChanged(
         mediaItem: MediaItem?,
         mediaItemIndex: Int,
-        uniqueIdentifier: String,
     ) {
     }
     fun onQueueChanged(

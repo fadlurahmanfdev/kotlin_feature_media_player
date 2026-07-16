@@ -120,16 +120,16 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
 
         ivNext.setOnClickListener {
             if (medXMediaSessionServicePlayer.hasNextMediaItem()) {
-                medXMediaSessionServicePlayer.seekTo(0, 0)
-            } else {
                 medXMediaSessionServicePlayer.seekToNextMediaItem()
+            } else {
+                medXMediaSessionServicePlayer.seekTo(0, 0)
             }
         }
 
         medXMediaSessionServicePlayer = MedXMediaMediaSessionServicePlayer(applicationContext)
         medXMediaSessionServicePlayer.initialize(
             listener = object : IMedxMediaSessionListener {
-                override fun onReady() {
+                override fun onMediaControllerReady() {
                     playOrContinueSong()
                 }
 
@@ -167,13 +167,15 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
                 override fun onCurrentMediaItemChanged(
                     mediaItem: MediaItem?,
                     mediaItemIndex: Int,
-                    uniqueIdentifier: String,
                 ) {
-                    super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex, uniqueIdentifier)
-                    renderCurrentTrack(mediaItem, uniqueIdentifier)
+                    super.onCurrentMediaItemChanged(mediaItem, mediaItemIndex)
+                    renderCurrentTrack(mediaItem, mediaItem?.mediaId ?: "-")
                 }
 
-                override fun onQueueChanged(mediaItems: List<MediaItem>, currentMediaItemIndex: Int) {
+                override fun onQueueChanged(
+                    mediaItems: List<MediaItem>,
+                    currentMediaItemIndex: Int
+                ) {
                     super.onQueueChanged(mediaItems, currentMediaItemIndex)
                     renderQueue(mediaItems, currentMediaItemIndex)
                 }
@@ -183,10 +185,17 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
     }
 
     private fun playOrContinueSong() {
-        medXMediaSessionServicePlayer.setMediaItems(mediaItems)
-        renderQueue(mediaItems, 0)
-        renderCurrentTrack(mediaItems.firstOrNull(), resolveUniqueIdentifier(mediaItems.firstOrNull(), 0))
-        medXMediaSessionServicePlayer.prepare(playWhenReady = true)
+        if (!medXMediaSessionServicePlayer.isPlaying) {
+            medXMediaSessionServicePlayer.setMediaItems(mediaItems)
+            renderQueue(mediaItems, 0)
+            renderCurrentTrack(
+                mediaItems.firstOrNull(),
+                mediaItems.firstOrNull()?.mediaId ?: ""
+            )
+            medXMediaSessionServicePlayer.prepare(playWhenReady = true)
+        } else {
+            medXMediaSessionServicePlayer.startListenPosition()
+        }
     }
 
     private fun renderQueue(mediaItems: List<MediaItem>, currentIndex: Int) {
@@ -203,19 +212,8 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
         tvCurrentTrackArtist.text =
             mediaItem?.mediaMetadata?.artist?.toString().orEmpty().ifBlank { "Unknown Artist" }
         tvCurrentTrackCollection.text =
-            mediaItem?.mediaMetadata?.albumTitle?.toString().orEmpty().ifBlank { "Unknown Collection" }
-    }
-
-    private fun resolveUniqueIdentifier(mediaItem: MediaItem?, mediaItemIndex: Int): String {
-        if (mediaItem == null) return "item-$mediaItemIndex"
-        if (mediaItem.mediaId.isNotBlank()) return mediaItem.mediaId
-        mediaItem.localConfiguration?.uri?.toString()?.let { uri ->
-            if (uri.isNotBlank()) return uri
-        }
-        mediaItem.mediaMetadata.title?.toString()?.let { title ->
-            if (title.isNotBlank()) return "${title}-$mediaItemIndex"
-        }
-        return "item-$mediaItemIndex"
+            mediaItem?.mediaMetadata?.albumTitle?.toString().orEmpty()
+                .ifBlank { "Unknown Collection" }
     }
 
     private fun setupQueueRecycler() {

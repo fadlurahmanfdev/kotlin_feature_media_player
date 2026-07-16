@@ -2,7 +2,6 @@ package com.fadlurahmanfdev.medx_player.internal.player
 
 import android.content.Context
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
@@ -64,12 +63,10 @@ internal class MedXPlayerEngineV2(private val exoPlayerFactory: ExoPlayerFactory
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 super.onMediaItemTransition(mediaItem, reason)
-                println("MASUK MEDIA ITEM TRANSITION ${mediaItem?.mediaMetadata}")
                 val currentMediaItemIndex = requirePlayer().currentMediaItemIndex
                 enginePlayerListener.onCurrentMediaItemChanged(
                     mediaItem = mediaItem,
                     mediaItemIndex = currentMediaItemIndex,
-                    uniqueIdentifier = resolveUniqueIdentifier(mediaItem, currentMediaItemIndex),
                 )
                 enginePlayerListener.onQueueChanged(
                     mediaItems = getQueueSnapshot(),
@@ -148,21 +145,6 @@ internal class MedXPlayerEngineV2(private val exoPlayerFactory: ExoPlayerFactory
             results.add(player.getMediaItemAt(index))
         }
         return results
-    }
-
-    private fun resolveUniqueIdentifier(
-        mediaItem: MediaItem?,
-        mediaItemIndex: Int,
-    ): String {
-        if (mediaItem == null) return "item-$mediaItemIndex"
-        if (mediaItem.mediaId.isNotBlank()) return mediaItem.mediaId
-        mediaItem.localConfiguration?.uri?.toString()?.let { uri ->
-            if (uri.isNotBlank()) return uri
-        }
-        mediaItem.mediaMetadata.title?.toString()?.let { title ->
-            if (title.isNotBlank()) return "${title}-$mediaItemIndex"
-        }
-        return "item-$mediaItemIndex"
     }
 
     private fun requirePlayer(): ExoPlayer {
