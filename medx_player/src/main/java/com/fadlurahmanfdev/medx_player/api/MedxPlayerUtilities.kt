@@ -2,8 +2,19 @@ package com.fadlurahmanfdev.medx_player.api
 
 import java.util.concurrent.TimeUnit
 
+/**
+ * Helper utilities for formatting playback time for UI labels.
+ */
 class MedxPlayerUtilities {
     companion object {
+        /**
+         * Formats a duration/position into a human-readable clock string.
+         *
+         * @param millis time in milliseconds.
+         * Possible values: `>= 0` (negative values are not expected).
+         * @return `"MM:SS"` when under one hour, or `"HH:MM:SS"` when one hour or more
+         * (each component zero-padded to 2 digits).
+         */
         fun formatToReadableTime(millis: Long): String {
             val seconds = (millis / 1000).toInt()
             val rawSeconds = seconds % 60
@@ -31,6 +42,15 @@ class MedxPlayerUtilities {
 
         }
 
+        /**
+         * Formats a duration/position into a zero-padded clock string using [TimeUnit].
+         *
+         * Preferred helper for seek-bar / duration TextViews in the sample app.
+         *
+         * @param durationMs time in milliseconds.
+         * Possible values: `>= 0`.
+         * @return `"MM:SS"` when under one hour, or `"HH:MM:SS"` when one hour or more.
+         */
         fun formatDuration(durationMs: Long): String {
             val hours = TimeUnit.MILLISECONDS.toHours(durationMs)
             val minutes = TimeUnit.MILLISECONDS.toMinutes(durationMs) % 60

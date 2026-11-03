@@ -1,34 +1,49 @@
-# MedX Player Library
+# MedX Player
 
-`medx_player` is an Android Kotlin library for beginner-friendly audio and video playback.
+Android Kotlin library for audio and video playback on top of AndroidX Media3 (ExoPlayer).
 
-It is built on top of AndroidX Media3 and supports:
-- Audio playback with queue
-- Video playback with queue
-- Video quality detection and manual quality selection
-- Playback through `MediaSession` service
+## What it serves
+
+| Feature | API |
+|---|---|
+| Simple audio player (in-process) | `MedXAudioPlayer` |
+| Audio + foreground service + notification (MediaSession) | `MedXMediaSessionService` + `MedXMediaSessionServicePlayer` |
+| Video player | `MedXVideoPlayer` |
+| Video quality detection / manual selection (HLS `.m3u8`, etc.) | `MedXVideoPlayer` + `VideoQuality` |
+| Time formatting helpers | `MedxPlayerUtilities` |
+| Subtitle | Coming soon |
+| Live streaming helpers | Coming soon |
+
+Public packages consumers should use:
+- `com.fadlurahmanfdev.medx_player.api` — entry-point classes
+- `com.fadlurahmanfdev.medx_player.domain.contract` — interfaces / listeners
+- `com.fadlurahmanfdev.medx_player.domain.model` — models (`VideoQuality`)
+- `com.fadlurahmanfdev.medx_player.domain.enums` — `MedxPlayerState`, `MedxPlaybackAction`
+- `com.fadlurahmanfdev.medx_player.domain.exception` — `MedxException`
+
+Do not depend on `internal` packages; they are not part of the public contract.
 
 ## Requirements
 
 - Android `minSdk = 23`
-- Kotlin `2.4.0` (project setting)
-- Java/Kotlin target `17`
+- Kotlin / JVM target `17`
+- AndroidX Media3 (pulled transitively via this library)
 
 ## Installation
 
 ```kotlin
-implementation("com.fadlurahmanfdev:medx_player:1.0.0")
+implementation("com.fadlurahmanfdev:medx_player:2.0.0")
 ```
 
-## Basic concept
+## Build a MediaItem
 
-You always work with `MediaItem` first.
+All players work with Media3 `MediaItem` first.
 
 ```kotlin
 val mediaItems = listOf(
     MediaItem.Builder()
         .setMediaId("song-1")
-        .setUri("https://example.com/audio.mp3")
+        .setUri("https://example.com/audio.mp3") // also: file/content/resource URI
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle("My Song")
@@ -53,7 +68,7 @@ class AudioActivity : AppCompatActivity(), IMedXPlayerListener {
         player.initialize(this)
 
         player.setMediaItems(mediaItems)
-        player.prepare(playWhenReady = true)
+        player.prepare(playWhenReady = true) // true = auto-play after prepare
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -61,7 +76,8 @@ class AudioActivity : AppCompatActivity(), IMedXPlayerListener {
     }
 
     override fun onPositionChanged(position: Long) {
-        // Update seek bar
+        // Update seek bar / time label
+        // MedxPlayerUtilities.formatDuration(position)
     }
 
     override fun onDestroy() {
@@ -74,28 +90,32 @@ class AudioActivity : AppCompatActivity(), IMedXPlayerListener {
 ## Minimal video example
 
 ```kotlin
-class VideoActivity : AppCompatActivity(), IMedXVideoPlayerListener {
+class VideoActivity : AppCompatActivity() {
     private lateinit var player: MedXVideoPlayer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         player = MedXVideoPlayer(this)
-        player.initialize(this)
+        player.initialize(object : IMedXVideoPlayerListener {
+            override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
+                // Show qualities in dialog/spinner (e.g. quality.toDisplayLabel() -> "720p")
+            }
 
-        // Attach player.exoPlayer to PlayerView
-        // playerView.player = player.exoPlayer
+            override fun onQualityChanged(selectedQuality: VideoQuality?) {
+                // null = Auto adaptive selection
+            }
+        })
 
-        player.setMediaItems(videoItems)
+        // Attach surface
+        playerView.player = player.exoPlayer
+
+        player.setMediaItems(videoItems) // progressive or HLS (.m3u8)
         player.prepare(playWhenReady = true)
-    }
 
-    override fun onQualityTrackChanged(qualities: List<VideoQuality>) {
-        // Show qualities in dialog/spinner
-    }
-
-    override fun onQualityChanged(selectedQuality: VideoQuality?) {
-        // selectedQuality == null means Auto
+        // Optional: force a quality from getAvailableVideoQualities()
+        // player.selectVideoQuality(qualities[0])
+        // player.clearVideoQualityOverride() // back to Auto
     }
 
     override fun onDestroy() {
@@ -105,17 +125,17 @@ class VideoActivity : AppCompatActivity(), IMedXVideoPlayerListener {
 }
 ```
 
-## Minimal MediaSession service example
+## Minimal MediaSession (foreground + notification) example
 
 ### 1) Create your service
 
 ```kotlin
 class AppMediaSessionService : MedXMediaSessionService() {
-    override val sessionId: String = "audio_session"
+    override val sessionId: String = "audio_session" // any stable unique id
 }
 ```
 
-### 2) Register service in your app `AndroidManifest.xml`
+### 2) Register in `AndroidManifest.xml`
 
 ```xml
 <service
@@ -124,7 +144,7 @@ class AppMediaSessionService : MedXMediaSessionService() {
     android:foregroundServiceType="mediaPlayback" />
 ```
 
-### 3) Create controller-based player in Activity/Fragment
+### 3) Connect from Activity / Fragment
 
 ```kotlin
 val sessionToken = SessionToken(
@@ -136,14 +156,30 @@ controllerFuture.addListener({
     val controller = controllerFuture.get()
     val servicePlayer = MedXMediaSessionServicePlayer(applicationContext, controller)
     servicePlayer.initialize(object : IMedXMediaSessionListener {})
-    servicePlayer.setMediaItems(mediaItems)
-    servicePlayer.prepare(playWhenReady = true)
+
+    // Re-enter UI while service is still playing: restore metadata + position updates.
+    if (servicePlayer.hasMediaItems()) {
+        servicePlayer.syncPlaybackState()
+    } else {
+        servicePlayer.setMediaItems(mediaItems)
+        servicePlayer.prepare(playWhenReady = true)
+    }
 }, MoreExecutors.directExecutor())
 ```
 
+## Public API map (quick)
+
+- **Controls**: `prepare(playWhenReady)`, `play()`, `pause()`, `stop()`, `release()`, `seekTo(...)`, next/previous
+- **Queue**: `setMediaItems(...)`, `addMediaItems(...)` (+ video `setMediaSources` / `addMediaSources`)
+- **State**: `position`, `duration`, `isPlaying`, `hasNextMediaItem()`, `hasPreviousMediaItem()`
+- **Video quality**: `getAvailableVideoQualities()`, `selectVideoQuality(...)`, `clearVideoQualityOverride()`
+- **Listeners**: `IMedXPlayerListener`, `IMedXVideoPlayerListener`, `IMedXMediaSessionListener`
+- **Utils**: `MedxPlayerUtilities.formatDuration(ms)`, `formatToReadableTime(ms)`
+
 ## Where to see full usage
 
-For complete examples (UI, queue, metadata, seekbar, quality selection), check the `app/` module:
-- `SimpleAudioPlayerActivity`
-- `SimpleVideoPlayerActivity`
-- `ForegroundServiceAudioPlayerActivityV2`
+Sample app module `app/`:
+- `SimpleAudioPlayerActivity` — audio + queue + seekbar
+- `SimpleVideoPlayerActivity` — video + quality picker
+- `ForegroundServiceAudioPlayerActivityV2` — MediaSession foreground playback
+- `SelectionFeatureActivity` — feature entry list

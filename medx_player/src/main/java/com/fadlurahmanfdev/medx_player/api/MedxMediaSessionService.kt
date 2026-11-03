@@ -6,19 +6,37 @@ import com.fadlurahmanfdev.medx_player.domain.contract.IMedXPlayerListener
 import com.fadlurahmanfdev.medx_player.internal.logger.MedxPlayerLogger
 
 /**
- * Base service for foreground playback using MediaSession.
+ * Base foreground [MediaSessionService] that hosts an internal [MedXAudioPlayer]
+ * and exposes it through a Media3 [MediaSession].
  *
- * Extend this service in your app module, provide [sessionId], then register the subclass
- * in your app manifest.
+ * Consumer steps:
+ * 1. Subclass this service and override [sessionId]
+ * 2. Register the subclass in your app `AndroidManifest.xml` with
+ *    `android:foregroundServiceType="mediaPlayback"`
+ * 3. Connect from UI with `MediaController` + [MedXMediaSessionServicePlayer]
+ *
+ * See the `app/` module (`AppMediaSessionService`) for a full example.
  */
 abstract class MedXMediaSessionService : MediaSessionService() {
-    /** Internal audio player used by this service session. */
+    /**
+     * Internal audio player owned by this service session.
+     *
+     * Created in [onCreate]; released in [onDestroy]. Prefer driving playback from the UI
+     * through [MedXMediaSessionServicePlayer] rather than calling this directly.
+     */
     lateinit var medxPlayer: MedXAudioPlayer
-    /** MediaSession exposed to external controllers. */
+
+    /**
+     * MediaSession exposed to external controllers (notification, system UI,
+     * [androidx.media3.session.MediaController]).
+     */
     lateinit var mediaSession: MediaSession
 
     /**
-     * Unique session identifier for this service.
+     * Unique session identifier for this service instance.
+     *
+     * Possible fills: any stable non-empty string for your app, e.g. `"audio_player"`,
+     * `"podcast_session"`. Keep it unique if you host multiple sessions.
      */
     abstract val sessionId: String
 

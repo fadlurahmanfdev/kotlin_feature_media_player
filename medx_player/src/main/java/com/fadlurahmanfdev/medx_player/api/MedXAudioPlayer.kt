@@ -12,16 +12,27 @@ import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
 /**
- * Audio player implementation for local/resource/network [MediaItem] playback.
+ * Simple in-process audio player for local, resource, and network [MediaItem] playback.
  *
- * @property context Android context used to initialize player engine.
+ * Lifecycle:
+ * 1. Construct with an Android [Context]
+ * 2. Call [initialize] with an [IMedXPlayerListener]
+ * 3. [setMediaItems] / [addMediaItems] then [prepare]
+ * 4. Control with [play], [pause], seek APIs
+ * 5. Call [release] in `onDestroy` (or equivalent)
+ *
+ * For foreground-service + notification playback, prefer
+ * [MedXMediaSessionService] + [MedXMediaSessionServicePlayer] instead.
+ *
+ * @param context Android context used to build the ExoPlayer engine
+ * (Activity / Application context are both valid; Application avoids leaks if retained longer).
  */
 class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
     /**
-     * Backing ExoPlayer instance.
+     * Backing ExoPlayer instance created during [initialize].
      *
-     * You can assign this into a custom integration if needed, but prefer using public APIs
-     * in [IMedXAudioPlayer] for playback control.
+     * Prefer the [IMedXAudioPlayer] APIs for control. Access this only when you need a
+     * Media3-specific integration that MedX does not wrap.
      */
     lateinit var exoPlayer: ExoPlayer
     private val engine = createEngine()
@@ -37,9 +48,11 @@ class MedXAudioPlayer(private val context: Context) : IMedXAudioPlayer {
     private var listener: IMedXPlayerListener? = null
 
     /**
-     * Initializes player engine and registers listener callback.
+     * Initializes the player engine and registers [listener].
      *
-     * @param listener listener that receives playback events.
+     * @param listener receives playback events.
+     * Possible fill: Activity/Fragment implementing [IMedXPlayerListener], or
+     * `object : IMedXPlayerListener { ... }` overriding only needed callbacks.
      */
     override fun initialize(listener: IMedXPlayerListener) {
         MedxPlayerLogger.info(this::class.java.simpleName, "initialize")

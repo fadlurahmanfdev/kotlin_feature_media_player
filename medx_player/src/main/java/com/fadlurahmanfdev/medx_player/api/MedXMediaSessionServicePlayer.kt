@@ -12,12 +12,21 @@ import com.fadlurahmanfdev.medx_player.internal.player.MedXPlayerFactory
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
 /**
- * Player implementation that delegates playback to an existing [MediaController].
+ * UI-side player that delegates playback to an existing Media3 [MediaController]
+ * connected to a [MedXMediaSessionService] (or subclass).
  *
- * This is usually used when your playback is hosted in a foreground service via MediaSession.
+ * Use this when audio must continue in a foreground service with a system notification.
  *
- * @property context Android context used by internal engine.
- * @property mediaController connected media controller from your service session.
+ * Typical flow after building a connected [MediaController]:
+ * 1. Construct this player with [context] + [mediaController]
+ * 2. [initialize] with an [IMedXMediaSessionListener]
+ * 3. If [hasMediaItems] is true (re-entering UI), call [syncPlaybackState];
+ *    otherwise [setMediaItems] + [prepare]
+ * 4. Control playback with the usual play/pause/seek APIs
+ *
+ * @param context Android context used by the internal engine.
+ * @param mediaController connected controller obtained from
+ * `MediaController.Builder(context, sessionToken).buildAsync()`.
  */
 class MedXMediaSessionServicePlayer(
     private val context: Context,
@@ -33,9 +42,13 @@ class MedXMediaSessionServicePlayer(
     private var listener: IMedXMediaSessionListener? = null
 
     /**
-     * Initializes player engine and registers listener callback.
+     * Initializes the player engine and registers [listener].
      *
-     * @param listener listener that receives playback events from media session controller.
+     * If the controller already has media loaded, [syncPlaybackState] is called automatically
+     * so the UI can restore metadata and position updates.
+     *
+     * @param listener receives playback events from the media session controller.
+     * Possible fill: `object : IMedXMediaSessionListener { ... }` or a class implementing it.
      */
     override fun initialize(listener: IMedXMediaSessionListener) {
         MedxPlayerLogger.info(
@@ -47,6 +60,9 @@ class MedXMediaSessionServicePlayer(
             context,
             enginePlayerListener = PublicListenerBridge(listener = listener)
         )
+        if (engine.hasMediaItems()) {
+            engine.syncPlaybackState()
+        }
     }
 
     override val isConnected: Boolean get() = mediaController.isConnected
@@ -56,6 +72,10 @@ class MedXMediaSessionServicePlayer(
         get() = engine.duration
     override val isPlaying: Boolean
         get() = engine.isPlaying
+
+    override fun hasMediaItems(): Boolean = engine.hasMediaItems()
+
+    override fun syncPlaybackState() = engine.syncPlaybackState()
 
     override fun prepare(playWhenReady: Boolean) = engine.prepare(playWhenReady)
 

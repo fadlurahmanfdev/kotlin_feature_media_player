@@ -17,15 +17,26 @@ import com.fadlurahmanfdev.medx_player.internal.player.MedXVideoQualityManager
 import com.fadlurahmanfdev.medx_player.internal.player.PublicListenerBridge
 
 /**
- * Video player implementation with optional quality detection and manual quality selection.
+ * Video player with queue support and optional quality detection / manual quality selection.
  *
- * Accepts [MediaItem] and [MediaSource] queue operations.
+ * Supports progressive files and adaptive streams (e.g. HLS `.m3u8`). Attach [exoPlayer]
+ * to a Media3 `PlayerView` after [initialize].
  *
- * @property context Android context used by player and media-source manager.
+ * Lifecycle:
+ * 1. Construct with an Android [Context]
+ * 2. Call [initialize] with an [IMedXVideoPlayerListener]
+ * 3. `playerView.player = exoPlayer`
+ * 4. [setMediaItems] / [setMediaSources] then [prepare]
+ * 5. Optionally [selectVideoQuality] / [clearVideoQualityOverride]
+ * 6. Call [release] when done
+ *
+ * @param context Android context used by the player and media-source manager.
  */
 class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
     /**
-     * Backing ExoPlayer instance used for rendering video.
+     * Backing ExoPlayer instance used for video rendering.
+     *
+     * Assign to Media3 `PlayerView.player` after [initialize].
      */
     lateinit var exoPlayer: ExoPlayer
     private val engine = createExoEngine()
@@ -44,9 +55,11 @@ class MedXVideoPlayer(private val context: Context) : IMedXVideoPlayer {
 
     @UnstableApi
     /**
-     * Initializes player engine and registers listener callback.
+     * Initializes the player engine, media-source helpers, and quality tracking.
      *
-     * @param listener listener that receives playback and quality events.
+     * @param listener receives playback and quality events.
+     * Possible fill: `object : IMedXVideoPlayerListener { ... }` (quality callbacks are required;
+     * base playback callbacks are optional).
      */
     override fun initialize(listener: IMedXVideoPlayerListener) {
         MedxPlayerLogger.info(this::class.java.simpleName, "initialize")

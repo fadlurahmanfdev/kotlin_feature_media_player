@@ -219,15 +219,18 @@ class ForegroundServiceAudioPlayerActivityV2 : AppCompatActivity() {
     }
 
     private fun playOrContinueSong() {
-        if (!medXMediaSessionServicePlayer.isPlaying) {
-            medXMediaSessionServicePlayer.setMediaItems(mediaItems)
-            renderQueue(mediaItems, 0)
-            renderCurrentTrack(
-                mediaItems.firstOrNull(),
-                mediaItems.firstOrNull()?.mediaId ?: ""
-            )
-            medXMediaSessionServicePlayer.prepare(playWhenReady = true)
+        if (medXMediaSessionServicePlayer.hasMediaItems()) {
+            // Session already has media (e.g. user left while playing). Restore UI + position ticks.
+            medXMediaSessionServicePlayer.syncPlaybackState()
+            return
         }
+        medXMediaSessionServicePlayer.setMediaItems(mediaItems)
+        renderQueue(mediaItems, 0)
+        renderCurrentTrack(
+            mediaItems.firstOrNull(),
+            mediaItems.firstOrNull()?.mediaId ?: ""
+        )
+        medXMediaSessionServicePlayer.prepare(playWhenReady = true)
     }
 
     private fun renderQueue(mediaItems: List<MediaItem>, currentIndex: Int) {

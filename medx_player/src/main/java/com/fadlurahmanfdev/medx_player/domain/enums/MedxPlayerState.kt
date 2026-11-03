@@ -1,7 +1,10 @@
 package com.fadlurahmanfdev.medx_player.domain.enums
 
 /**
- * Playback state representation used by MedX listeners.
+ * Playback state representation delivered via
+ * [com.fadlurahmanfdev.medx_player.domain.contract.IMedXPlayerListener.onPlayerStateChanged].
+ *
+ * Possible values: [IDLE], [BUFFERING], [READY], [ENDED].
  */
 enum class MedxPlayerState {
     /** Player is idle and has not prepared playback yet. */

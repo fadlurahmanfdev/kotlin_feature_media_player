@@ -120,6 +120,42 @@ internal class MedXPlayerEngine(private val exoPlayerFactory: MedXPlayerFactory)
         }
     }
 
+    /**
+     * Emits the current playback snapshot to [enginePlayerListener].
+     *
+     * Media3 does not re-dispatch transition/state events for media that is already loaded,
+     * so this is required when reconnecting to an active MediaSession controller.
+     */
+    fun syncPlaybackState() {
+        val player = requirePlayer()
+        val currentMediaItemIndex = player.currentMediaItemIndex
+        MedxPlayerLogger.info(
+            this::class.java.simpleName,
+            "syncPlaybackState index=$currentMediaItemIndex isPlaying=${player.isPlaying}"
+        )
+        enginePlayerListener?.onCurrentMediaItemChanged(
+            mediaItem = player.currentMediaItem,
+            mediaItemIndex = currentMediaItemIndex,
+        )
+        enginePlayerListener?.onQueueChanged(
+            mediaItems = getQueueSnapshot(),
+            currentMediaItemIndex = currentMediaItemIndex,
+        )
+        val duration = player.duration
+        if (duration > 0) {
+            enginePlayerListener?.onDurationChanged(duration)
+        }
+        enginePlayerListener?.onPositionChanged(player.currentPosition)
+        enginePlayerListener?.onIsPlayingChanged(player.isPlaying)
+        if (player.isPlaying) {
+            startListenPosition()
+        } else {
+            stopListenPosition()
+        }
+    }
+
+    fun hasMediaItems(): Boolean = requirePlayer().mediaItemCount > 0
+
     fun setMediaItems(mediaItems: List<MediaItem>) {
         MedxPlayerLogger.info(
             this::class.java.simpleName,
